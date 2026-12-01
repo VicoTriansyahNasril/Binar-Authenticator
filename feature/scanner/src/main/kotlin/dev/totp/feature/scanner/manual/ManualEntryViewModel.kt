@@ -1,6 +1,5 @@
 package dev.totp.feature.scanner.manual
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,7 +11,8 @@ import dev.totp.core.database.repository.AccountRepository
 import dev.totp.core.model.AccountLimits
 import dev.totp.core.model.OtpAlgorithm
 import dev.totp.core.model.Outcome
-import dev.totp.feature.scanner.messageRes
+import dev.totp.core.designsystem.component.ErrorText
+import dev.totp.feature.scanner.toErrorText
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -42,8 +42,7 @@ class ManualEntryViewModel @Inject constructor(
     var isSaving by mutableStateOf(false)
         private set
 
-    @get:StringRes
-    var saveErrorRes by mutableStateOf<Int?>(null)
+    var saveError by mutableStateOf<ErrorText?>(null)
         private set
 
     val errors: FormErrors by derivedStateOf {
@@ -77,7 +76,7 @@ class ManualEntryViewModel @Inject constructor(
                     form = ManualEntryForm() // drop the secret from memory-held state
                     effectChannel.send(ManualEntryEffect.Saved(saved.value.issuer.ifBlank { saved.value.accountName }))
                 }
-                is Outcome.Failure -> saveErrorRes = saved.error.messageRes()
+                is Outcome.Failure -> saveError = saved.error.toErrorText()
             }
             isSaving = false
         }
@@ -85,7 +84,7 @@ class ManualEntryViewModel @Inject constructor(
 
     private inline fun edit(transform: (ManualEntryForm) -> ManualEntryForm) {
         form = transform(form)
-        saveErrorRes = null
+        saveError = null
     }
 
     private companion object {

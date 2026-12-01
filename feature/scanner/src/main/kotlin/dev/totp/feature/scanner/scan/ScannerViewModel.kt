@@ -1,12 +1,12 @@
 package dev.totp.feature.scanner.scan
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.totp.core.database.repository.AccountRepository
 import dev.totp.core.model.Outcome
-import dev.totp.feature.scanner.messageRes
+import dev.totp.core.designsystem.component.ErrorText
+import dev.totp.feature.scanner.toErrorText
 import dev.totp.feature.scanner.parser.OtpAuthUriParser
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -20,7 +20,7 @@ import javax.inject.Inject
 
 data class ScannerUiState(
     val isSaving: Boolean = false,
-    @StringRes val errorRes: Int? = null,
+    val error: ErrorText? = null,
 )
 
 sealed interface ScannerEffect {
@@ -48,9 +48,9 @@ class ScannerViewModel @Inject constructor(
     fun onQrDetected(raw: String) {
         if (_state.value.isSaving || raw == lastRejected) return
         when (val parsed = OtpAuthUriParser.parse(raw)) {
-            is Outcome.Failure -> reject(raw, parsed.error.messageRes())
+            is Outcome.Failure -> reject(raw, parsed.error.toErrorText())
             is Outcome.Success -> {
-                _state.update { it.copy(isSaving = true, errorRes = null) }
+                _state.update { it.copy(isSaving = true, error = null) }
                 viewModelScope.launch {
                     when (val saved = repository.add(parsed.value)) {
                         is Outcome.Success -> {
@@ -59,7 +59,7 @@ class ScannerViewModel @Inject constructor(
                         }
                         is Outcome.Failure -> {
                             _state.update { it.copy(isSaving = false) }
-                            reject(raw, saved.error.messageRes())
+                            reject(raw, saved.error.toErrorText())
                         }
                     }
                 }
@@ -67,8 +67,8 @@ class ScannerViewModel @Inject constructor(
         }
     }
 
-    private fun reject(raw: String, @StringRes message: Int) {
+    private fun reject(raw: String, error: ErrorText) {
         lastRejected = raw
-        _state.update { it.copy(errorRes = message) }
+        _state.update { it.copy(error = error) }
     }
 }

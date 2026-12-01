@@ -1,31 +1,31 @@
 package dev.totp.feature.scanner
 
-import androidx.annotation.StringRes
+import dev.totp.core.designsystem.component.ErrorText
 import dev.totp.core.model.VaultError
 import dev.totp.feature.scanner.parser.OtpAuthParseError
 
-@StringRes
-internal fun OtpAuthParseError.messageRes(): Int = when (this) {
-    OtpAuthParseError.NotOtpAuth -> R.string.scan_error_not_otpauth
-    OtpAuthParseError.MigrationFormatUnsupported -> R.string.scan_error_migration
-    OtpAuthParseError.HotpUnsupported -> R.string.scan_error_hotp
-    OtpAuthParseError.UnknownType -> R.string.scan_error_unknown_type
-    OtpAuthParseError.MissingLabel -> R.string.scan_error_missing_label
-    OtpAuthParseError.LabelTooLong -> R.string.scan_error_label_too_long
-    OtpAuthParseError.MissingSecret -> R.string.scan_error_missing_secret
-    is OtpAuthParseError.InvalidSecret -> R.string.scan_error_invalid_secret
-    OtpAuthParseError.SecretTooShort -> R.string.scan_error_secret_short
-    OtpAuthParseError.SecretTooLong -> R.string.scan_error_secret_long
-    OtpAuthParseError.UnsupportedAlgorithm -> R.string.scan_error_algorithm
-    OtpAuthParseError.UnsupportedDigits -> R.string.scan_error_digits
-    OtpAuthParseError.UnsupportedPeriod -> R.string.scan_error_period
-    OtpAuthParseError.Malformed -> R.string.scan_error_malformed
+internal fun OtpAuthParseError.toErrorText(): ErrorText = when (this) {
+    OtpAuthParseError.NotOtpAuth -> ErrorText(R.string.err_not_otpauth_title, R.string.err_not_otpauth_body)
+    OtpAuthParseError.MigrationFormatUnsupported -> ErrorText(R.string.err_migration_title, R.string.err_migration_body)
+    OtpAuthParseError.HotpUnsupported -> ErrorText(R.string.err_hotp_title, R.string.err_hotp_body)
+    OtpAuthParseError.UnknownType -> ErrorText(R.string.err_unknown_type_title, R.string.err_unknown_type_body)
+    OtpAuthParseError.MissingLabel -> ErrorText(R.string.err_missing_label_title, R.string.err_qr_incomplete_body)
+    OtpAuthParseError.LabelTooLong -> ErrorText(R.string.err_label_too_long_title, R.string.err_qr_manual_body)
+    OtpAuthParseError.MissingSecret -> ErrorText(R.string.err_missing_secret_title, R.string.err_qr_incomplete_body)
+    is OtpAuthParseError.InvalidSecret -> ErrorText(R.string.err_invalid_secret_title, R.string.err_qr_damaged_body)
+    OtpAuthParseError.SecretTooShort -> ErrorText(R.string.err_secret_short_title, R.string.err_secret_short_body)
+    OtpAuthParseError.SecretTooLong -> ErrorText(R.string.err_secret_long_title, R.string.err_qr_damaged_body)
+    OtpAuthParseError.UnsupportedAlgorithm -> ErrorText(R.string.err_algorithm_title, R.string.err_algorithm_body)
+    OtpAuthParseError.UnsupportedDigits -> ErrorText(R.string.err_digits_title, R.string.err_digits_body)
+    OtpAuthParseError.UnsupportedPeriod -> ErrorText(R.string.err_period_title, R.string.err_period_body)
+    OtpAuthParseError.Malformed -> ErrorText(R.string.err_malformed_title, R.string.err_qr_damaged_body)
 }
 
-@StringRes
-internal fun VaultError.messageRes(): Int = when (this) {
-    VaultError.DuplicateAccount -> R.string.add_error_duplicate
-    VaultError.KeystoreUnavailable, VaultError.KeyInvalidated, VaultError.EncryptionFailed -> R.string.add_error_keystore
-    is VaultError.StorageFailure -> R.string.add_error_storage
-    VaultError.NotFound -> R.string.add_error_generic
+internal fun VaultError.toErrorText(): ErrorText = when (this) {
+    VaultError.DuplicateAccount -> ErrorText(R.string.err_duplicate_title, R.string.err_duplicate_body)
+    VaultError.KeystoreUnavailable, VaultError.EncryptionFailed ->
+        ErrorText(R.string.err_keystore_title, R.string.err_keystore_body)
+    VaultError.KeyInvalidated -> ErrorText(R.string.err_key_invalidated_title, R.string.err_key_invalidated_body)
+    is VaultError.StorageFailure -> ErrorText(R.string.err_storage_title, R.string.err_storage_body)
+    VaultError.NotFound -> ErrorText(R.string.err_generic_title, R.string.err_generic_body)
 }

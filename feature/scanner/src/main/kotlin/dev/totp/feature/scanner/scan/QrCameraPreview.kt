@@ -18,6 +18,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
+import java.util.concurrent.CancellationException
+import java.util.concurrent.ExecutionException
 
 /**
  * Camera preview + on-device QR detection (bundled ML Kit model: no network, no Play
@@ -56,16 +58,20 @@ internal fun QrCameraPreview(
             {
                 try {
                     controller.initializationFuture.get()
-                } catch (e: Exception) {
-                    // ExecutionException wrapping CameraUnavailable / InitializationException.
+                } catch (_: ExecutionException) {
+                    // Wraps CameraUnavailableException / InitializationException.
                     currentOnError()
+                } catch (_: CancellationException) {
+                    // Screen left before the camera finished opening: nothing to report.
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
                 }
             },
             mainExecutor,
         )
         try {
             controller.bindToLifecycle(lifecycleOwner)
-        } catch (e: IllegalStateException) {
+        } catch (_: IllegalStateException) {
             currentOnError()
         }
 
