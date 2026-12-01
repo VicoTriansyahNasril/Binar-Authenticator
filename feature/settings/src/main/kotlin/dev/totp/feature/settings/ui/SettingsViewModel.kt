@@ -12,12 +12,14 @@ import dev.totp.core.crypto.auth.LockAvailability
 import dev.totp.core.database.backup.BackupRepository
 import dev.totp.core.database.repository.AccountRepository
 import dev.totp.core.database.settings.SettingsRepository
+import dev.totp.core.designsystem.component.ErrorText
 import dev.totp.core.model.AppSettings
 import dev.totp.core.model.BackupError
 import dev.totp.core.model.ClipboardTimeout
 import dev.totp.core.model.ImportSummary
 import dev.totp.core.model.LockTimeout
 import dev.totp.core.model.Outcome
+import dev.totp.core.model.ThemeMode
 import dev.totp.core.model.VaultError
 import dev.totp.feature.settings.R
 import dev.totp.feature.settings.backup.BackupDocuments
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -45,7 +48,13 @@ data class SettingsUiState(
 
 sealed interface SettingsEffect {
     data class PickExportDestination(val suggestedName: String) : SettingsEffect
-    data class Message(@StringRes val res: Int) : SettingsEffect
+
+    /** Short confirmation of something that worked. */
+    data class Notice(@StringRes val text: Int) : SettingsEffect
+
+    /** Something failed; shown as a dialog the user must acknowledge. */
+    data class Problem(val error: ErrorText) : SettingsEffect
+
     data class ImportFinished(val summary: ImportSummary) : SettingsEffect
 }
 
@@ -79,19 +88,16 @@ class SettingsViewModel @Inject constructor(
     fun setAppLockEnabled(enabled: Boolean) {
         refreshLockAvailability()
         if (enabled && lockAvailability.value != LockAvailability.Available) {
-            send(SettingsEffect.Message(R.string.settings_lock_unavailable))
+            send(SettingsEffect.Problem(ErrorText(R.string.err_lock_unavailable_title, R.string.err_lock_unavailable_body)))
             return
         }
-        viewModelScope.launch { settingsRepository.setAppLockEnabled(enabled) }
+        persist { setAppLockEnabled(enabled) }
     }
 
-    fun setLockTimeout(timeout: LockTimeout) {
-        viewModelScope.launch { settingsRepository.setLockTimeout(timeout) }
-    }
-
-    fun setClipboardTimeout(timeout: ClipboardTimeout) {
-        viewModelScope.launch { settingsRepository.setClipboardTimeout(timeout) }
-    }
+    fun setLockTimeout(timeout: LockTimeout) = persist { setLockTimeout(timeout) }
+    fun setClipboardTimeout(timeout: ClipboardTimeout) = persist { setClipboardTimeout(timeout) }
+    fun setThemeMode(mode: ThemeMode) = persist { setThemeMode(mode) }
+    fun setDynamicColor(enabled: Boolean) = persist { setDynamicColor(enabled) }
 
     /** Takes ownership of [password] and wipes it once the key has been derived. */
     fun startExport(password: CharArray) {
@@ -100,9 +106,10 @@ class SettingsViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
-            if (accounts.snapshot().accounts.isEmpty()) {
+            val snapshot = accounts.snapshot()
+            if (snapshot.accounts.isEmpty()) {
                 password.fill('\u0000')
-                send(SettingsEffect.Message(R.string.backup_error_empty))
+                send(SettingsEffect.Problem((if (snapshot.loadFailed) BackupError.Io(null) else BackupError.EmptyVault).toErrorText()))
                 return@launch
             }
             pendingExport?.cancel()
@@ -132,10 +139,10 @@ class SettingsViewModel @Inject constructor(
             }
             backupActivity.value = BackupActivity.Idle
             when (result) {
-                is Outcome.Success -> send(SettingsEffect.Message(R.string.backup_export_done))
+                is Outcome.Success -> send(SettingsEffect.Notice(R.string.backup_export_done))
                 is Outcome.Failure -> {
                     documents.discard(uri)
-                    send(SettingsEffect.Message(result.error.messageRes()))
+                    send(SettingsEffect.Problem(result.error.toErrorText()))
                 }
             }
         }
@@ -160,7 +167,7 @@ class SettingsViewModel @Inject constructor(
             backupActivity.value = BackupActivity.Idle
             when (result) {
                 is Outcome.Success -> send(SettingsEffect.ImportFinished(result.value))
-                is Outcome.Failure -> send(SettingsEffect.Message(result.error.messageRes()))
+                is Outcome.Failure -> send(SettingsEffect.Problem(result.error.toErrorText()))
             }
         }
     }
@@ -169,22 +176,34 @@ class SettingsViewModel @Inject constructor(
         pendingExport?.cancel()
     }
 
+    /** Preference writes can fail on a full or broken disk; report instead of crashing. */
+    private fun persist(write: suspend SettingsRepository.() -> Unit) {
+        viewModelScope.launch {
+            try {
+                settingsRepository.write()
+            } catch (_: IOException) {
+                send(SettingsEffect.Problem(ErrorText(R.string.err_settings_write_title, R.string.err_settings_write_body)))
+            }
+        }
+    }
+
     private fun send(effect: SettingsEffect) {
         viewModelScope.launch { effectChannel.send(effect) }
     }
+}
 
-    private fun BackupError.messageRes(): Int = when (this) {
-        BackupError.NotABackupFile -> R.string.backup_error_not_backup
-        is BackupError.UnsupportedVersion -> R.string.backup_error_version
-        BackupError.WrongPasswordOrCorrupted -> R.string.backup_error_password
-        BackupError.InvalidContent -> R.string.backup_error_content
-        BackupError.FileTooLarge -> R.string.backup_error_too_large
-        BackupError.EmptyVault -> R.string.backup_error_empty
-        is BackupError.Io -> R.string.backup_error_io
-        is BackupError.Vault -> when (error) {
-            VaultError.KeystoreUnavailable, VaultError.KeyInvalidated, VaultError.EncryptionFailed ->
-                R.string.backup_error_keystore
-            else -> R.string.backup_error_io
-        }
+internal fun BackupError.toErrorText(): ErrorText = when (this) {
+    BackupError.NotABackupFile -> ErrorText(R.string.err_backup_not_backup_title, R.string.err_backup_not_backup_body)
+    is BackupError.UnsupportedVersion -> ErrorText(R.string.err_backup_version_title, R.string.err_backup_version_body)
+    BackupError.WrongPasswordOrCorrupted -> ErrorText(R.string.err_backup_password_title, R.string.err_backup_password_body)
+    BackupError.InvalidContent -> ErrorText(R.string.err_backup_content_title, R.string.err_backup_content_body)
+    BackupError.FileTooLarge -> ErrorText(R.string.err_backup_too_large_title, R.string.err_backup_too_large_body)
+    BackupError.EmptyVault -> ErrorText(R.string.err_backup_empty_title, R.string.err_backup_empty_body)
+    is BackupError.Io -> ErrorText(R.string.err_backup_io_title, R.string.err_backup_io_body)
+    is BackupError.Vault -> when (error) {
+        VaultError.KeystoreUnavailable, VaultError.KeyInvalidated, VaultError.EncryptionFailed ->
+            ErrorText(R.string.err_backup_keystore_title, R.string.err_backup_keystore_body)
+        VaultError.DuplicateAccount, VaultError.NotFound, is VaultError.StorageFailure ->
+            ErrorText(R.string.err_backup_io_title, R.string.err_backup_io_body)
     }
 }
