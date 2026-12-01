@@ -30,22 +30,34 @@ class SecureClipboard @Inject constructor(
     private var clearJob: Job? = null
     private var lastClipTimestamp: Long = NO_TIMESTAMP
 
-    /** @return true when the OS shows its own "copied" confirmation (Android 13+). */
-    fun copy(code: String, clearAfterMillis: Long): Boolean {
+    sealed interface CopyResult {
+        /** [systemConfirms]: the OS shows its own "copied" confirmation (Android 13+). */
+        data class Copied(val systemConfirms: Boolean) : CopyResult
+
+        /** The clipboard service refused the clip (rare; some OEM / work-profile policies). */
+        data object Failed : CopyResult
+    }
+
+    fun copy(code: String, clearAfterMillis: Long): CopyResult {
         val clip = ClipData.newPlainText(CLIP_LABEL, code).apply {
             description.extras = PersistableBundle().apply {
                 putBoolean(EXTRA_IS_SENSITIVE, true)
             }
         }
-        clipboard.setPrimaryClip(clip)
+        try {
+            clipboard.setPrimaryClip(clip)
+        } catch (_: RuntimeException) {
+            // SecurityException / binder failures from restrictive device policies.
+            return CopyResult.Failed
+        }
         lastClipTimestamp = currentClipTimestamp()
 
         clearJob?.cancel()
         clearJob = scope.launch(Dispatchers.Main.immediate) {
             delay(clearAfterMillis)
-            clearIfStillOurs()
+            runCatching { clearIfStillOurs() }
         }
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        return CopyResult.Copied(systemConfirms = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
     }
 
     private fun clearIfStillOurs() {

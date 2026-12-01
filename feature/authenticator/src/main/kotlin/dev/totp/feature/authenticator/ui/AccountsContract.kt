@@ -42,4 +42,5 @@ sealed interface AccountsEffect {
     data class Failed(val reason: FailureReason) : AccountsEffect
 }
 
-enum class FailureReason { Keystore, Storage, Generic }
+/** Every failure the list screen can report; each maps to one user-facing message. */
+enum class FailureReason { Keystore, Storage, Clipboard, Generic }

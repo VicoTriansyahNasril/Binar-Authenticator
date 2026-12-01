@@ -12,13 +12,15 @@ data object AccountsRoute
 const val ACCOUNT_ADDED_RESULT_KEY = "account_added_label"
 
 fun NavGraphBuilder.accountsScreen(
-    onAddAccount: () -> Unit,
+    onScanQr: () -> Unit,
+    onManualEntry: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     composable<AccountsRoute> { entry ->
         AccountsScreenRoute(
             savedStateHandle = entry.savedStateHandle,
-            onAddAccount = onAddAccount,
+            onScanQr = onScanQr,
+            onManualEntry = onManualEntry,
             onOpenSettings = onOpenSettings,
         )
     }

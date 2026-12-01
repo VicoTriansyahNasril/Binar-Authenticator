@@ -93,8 +93,12 @@ class AccountsViewModel @Inject constructor(
         viewModelScope.launch {
             val timeout = settings.settings.first().clipboardTimeout
             val code = Totp.generate(account.secret, account.parameters, clock.currentTimeMillis()).code
-            val systemConfirms = clipboard.copy(code, timeout.millis)
-            effectChannel.send(AccountsEffect.Copied((timeout.millis / 1000).toInt(), showMessage = !systemConfirms))
+            when (val result = clipboard.copy(code, timeout.millis)) {
+                is SecureClipboard.CopyResult.Copied -> effectChannel.send(
+                    AccountsEffect.Copied((timeout.millis / 1000).toInt(), showMessage = !result.systemConfirms),
+                )
+                SecureClipboard.CopyResult.Failed -> effectChannel.send(AccountsEffect.Failed(FailureReason.Clipboard))
+            }
         }
     }
 
