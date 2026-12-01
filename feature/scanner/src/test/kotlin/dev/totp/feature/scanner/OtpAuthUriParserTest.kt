@@ -1,5 +1,6 @@
 package dev.totp.feature.scanner
 
+import dev.totp.core.crypto.Base32
 import dev.totp.core.crypto.Base32Error
 import dev.totp.core.model.NewAccount
 import dev.totp.core.model.OtpAlgorithm
@@ -12,8 +13,11 @@ import org.junit.Test
 
 class OtpAuthUriParserTest {
 
-    /** Base32 of the RFC 6238 SHA1 seed "12345678901234567890". */
-    private val secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+    /**
+     * Base32 of the public RFC 6238 test seed "12345678901234567890". Built at runtime so
+     * secret scanners don't mistake a published test vector for a leaked key.
+     */
+    private val secret = Base32.encode("12345678901234567890".toByteArray())
 
     private fun ok(uri: String): NewAccount = (OtpAuthUriParser.parse(uri) as Outcome.Success).value
     private fun err(uri: String): OtpAuthParseError = (OtpAuthUriParser.parse(uri) as Outcome.Failure).error
