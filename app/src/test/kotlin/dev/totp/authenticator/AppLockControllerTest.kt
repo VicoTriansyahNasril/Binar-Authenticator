@@ -1,0 +1,102 @@
+package dev.totp.authenticator
+
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import dev.totp.authenticator.lock.AppLockController
+import dev.totp.authenticator.lock.LockState
+import dev.totp.core.database.settings.SettingsRepository
+import dev.totp.core.model.AppSettings
+import dev.totp.core.model.ClipboardTimeout
+import dev.totp.core.model.LockTimeout
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestScope
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AppLockControllerTest {
+
+    private class FakeSettings(initial: AppSettings) : SettingsRepository {
+        val flow = MutableStateFlow(initial)
+        override val settings: Flow<AppSettings> = flow
+        override suspend fun setAppLockEnabled(enabled: Boolean) = flow.emit(flow.value.copy(appLockEnabled = enabled))
+        override suspend fun setLockTimeout(timeout: LockTimeout) = flow.emit(flow.value.copy(lockTimeout = timeout))
+        override suspend fun setClipboardTimeout(timeout: ClipboardTimeout) =
+            flow.emit(flow.value.copy(clipboardTimeout = timeout))
+    }
+
+    private val owner = object : LifecycleOwner {
+        override val lifecycle: Lifecycle get() = throw UnsupportedOperationException()
+    }
+
+    private var clock = 0L
+    private val enabled30s = AppSettings(appLockEnabled = true, lockTimeout = LockTimeout.SECONDS_30)
+
+    private fun controller(settings: AppSettings) =
+        AppLockController(FakeSettings(settings), TestScope()).apply {
+            elapsedRealtime = { clock }
+            onSettings(settings)
+        }
+
+    @Test
+    fun coldStart_withLockEnabled_isLocked_andAutoPromptsOnce() {
+        val c = controller(enabled30s)
+        assertEquals(LockState.Locked, c.state.value)
+        assertTrue(c.consumeAutoPrompt())
+        assertFalse(c.consumeAutoPrompt())
+    }
+
+    @Test
+    fun coldStart_withLockDisabled_isUnlocked() {
+        assertEquals(LockState.Unlocked, controller(AppSettings(appLockEnabled = false)).state.value)
+    }
+
+    @Test
+    fun shortTripToBackground_staysUnlocked() {
+        val c = controller(enabled30s).apply { unlock() }
+        c.onStop(owner)
+        clock += 29_999
+        c.onStart(owner)
+        assertEquals(LockState.Unlocked, c.state.value)
+    }
+
+    @Test
+    fun backgroundBeyondTimeout_locks() {
+        val c = controller(enabled30s).apply { unlock() }
+        c.onStop(owner)
+        clock += 30_000
+        c.onStart(owner)
+        assertEquals(LockState.Locked, c.state.value)
+    }
+
+    @Test
+    fun immediateTimeout_locksOnAnyReturn_butNotAfterUnlockTrip() {
+        val c = controller(AppSettings(appLockEnabled = true, lockTimeout = LockTimeout.IMMEDIATELY))
+        // Credential screen in another activity: stop → unlock succeeds → start.
+        c.onStop(owner)
+        c.unlock()
+        c.onStart(owner)
+        assertEquals(LockState.Unlocked, c.state.value)
+
+        c.onStop(owner)
+        c.onStart(owner)
+        assertEquals(LockState.Locked, c.state.value)
+    }
+
+    @Test
+    fun enablingLockWhileInUse_doesNotLockImmediately_disablingUnlocks() {
+        val c = controller(AppSettings(appLockEnabled = false))
+        c.onSettings(enabled30s)
+        assertEquals(LockState.Unlocked, c.state.value)
+
+        c.onStop(owner)
+        clock += 60_000
+        c.onStart(owner)
+        assertEquals(LockState.Locked, c.state.value)
+
+        c.onSettings(enabled30s.copy(appLockEnabled = false))
+        assertEquals(LockState.Unlocked, c.state.value)
+    }
+}

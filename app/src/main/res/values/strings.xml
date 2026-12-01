@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Authenticator</string>
+    <string name="lock_title">Authenticator terkunci</string>
+    <string name="lock_body">Verifikasi identitas Anda untuk melihat kode.</string>
+    <string name="lock_unlock">Buka kunci</string>
+    <string name="lock_prompt_title">Buka Authenticator</string>
+    <string name="lock_prompt_subtitle">Gunakan sidik jari, wajah, atau PIN perangkat</string>
+    <string name="lock_unavailable">Autentikasi perangkat sedang tidak tersedia. Coba lagi sebentar lagi.</string>
+    <string name="lock_disabled_no_credential">Kunci layar perangkat tidak aktif, sehingga kunci aplikasi dinonaktifkan.</string>
+</resources>
