@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.totp.core.model.AppSettings
 import dev.totp.core.model.ClipboardTimeout
 import dev.totp.core.model.LockTimeout
+import dev.totp.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -22,6 +23,8 @@ interface SettingsRepository {
     suspend fun setAppLockEnabled(enabled: Boolean)
     suspend fun setLockTimeout(timeout: LockTimeout)
     suspend fun setClipboardTimeout(timeout: ClipboardTimeout)
+    suspend fun setThemeMode(mode: ThemeMode)
+    suspend fun setDynamicColor(enabled: Boolean)
 }
 
 /** Non-secret preferences only; nothing here needs encryption. */
@@ -37,6 +40,8 @@ internal class DataStoreSettingsRepository @Inject constructor(
                 appLockEnabled = prefs[APP_LOCK] ?: defaults.appLockEnabled,
                 lockTimeout = prefs[LOCK_TIMEOUT].toEnum(defaults.lockTimeout),
                 clipboardTimeout = prefs[CLIPBOARD_TIMEOUT].toEnum(defaults.clipboardTimeout),
+                themeMode = prefs[THEME_MODE].toEnum(defaults.themeMode),
+                dynamicColor = prefs[DYNAMIC_COLOR] ?: defaults.dynamicColor,
             )
         }
         .distinctUntilChanged()
@@ -53,7 +58,17 @@ internal class DataStoreSettingsRepository @Inject constructor(
         dataStore.edit { it[CLIPBOARD_TIMEOUT] = timeout.name }
     }
 
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[THEME_MODE] = mode.name }
+    }
+
+    override suspend fun setDynamicColor(enabled: Boolean) {
+        dataStore.edit { it[DYNAMIC_COLOR] = enabled }
+    }
+
     private companion object {
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val APP_LOCK = booleanPreferencesKey("app_lock_enabled")
         val LOCK_TIMEOUT = stringPreferencesKey("lock_timeout")
         val CLIPBOARD_TIMEOUT = stringPreferencesKey("clipboard_timeout")

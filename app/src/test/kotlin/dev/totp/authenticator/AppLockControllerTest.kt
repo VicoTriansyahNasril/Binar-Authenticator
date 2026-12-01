@@ -8,6 +8,7 @@ import dev.totp.core.database.settings.SettingsRepository
 import dev.totp.core.model.AppSettings
 import dev.totp.core.model.ClipboardTimeout
 import dev.totp.core.model.LockTimeout
+import dev.totp.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
@@ -25,6 +26,8 @@ class AppLockControllerTest {
         override suspend fun setLockTimeout(timeout: LockTimeout) = flow.emit(flow.value.copy(lockTimeout = timeout))
         override suspend fun setClipboardTimeout(timeout: ClipboardTimeout) =
             flow.emit(flow.value.copy(clipboardTimeout = timeout))
+        override suspend fun setThemeMode(mode: ThemeMode) = flow.emit(flow.value.copy(themeMode = mode))
+        override suspend fun setDynamicColor(enabled: Boolean) = flow.emit(flow.value.copy(dynamicColor = enabled))
     }
 
     private val owner = object : LifecycleOwner {
