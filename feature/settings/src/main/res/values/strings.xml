@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_back">Kembali</string>
+
+    <string name="settings_section_security">Keamanan</string>
+    <string name="settings_lock_title">Kunci aplikasi</string>
+    <string name="settings_lock_body">Minta sidik jari, wajah, atau PIN perangkat saat membuka aplikasi</string>
+    <string name="settings_lock_needs_credential">Atur kunci layar perangkat (PIN/pola/sandi) terlebih dahulu</string>
+    <string name="settings_lock_hw_unavailable">Autentikasi perangkat sedang tidak tersedia</string>
+    <string name="settings_lock_unavailable">Kunci aplikasi memerlukan kunci layar perangkat yang aktif.</string>
+    <string name="settings_lock_timeout">Kunci ulang setelah di latar belakang</string>
+    <string name="settings_clipboard_timeout">Hapus kode dari clipboard setelah</string>
+    <string name="settings_screenshot_title">Perlindungan layar</string>
+    <string name="settings_screenshot_body">Tangkapan layar, rekaman layar, dan pratinjau Terbaru selalu diblokir</string>
+
+    <string name="settings_timeout_immediately">Segera</string>
+    <string name="settings_timeout_30s">30 detik</string>
+    <string name="settings_timeout_1m">1 menit</string>
+    <string name="settings_timeout_5m">5 menit</string>
+    <string name="settings_clipboard_15s">15 detik</string>
+    <string name="settings_clipboard_30s">30 detik</string>
+    <string name="settings_clipboard_60s">60 detik</string>
+
+    <string name="settings_section_backup">Cadangan</string>
+    <string name="settings_export_title">Ekspor cadangan terenkripsi</string>
+    <string name="settings_export_body">AES-256 dengan kata sandi Anda. Simpan file di tempat aman.</string>
+    <string name="settings_import_title">Impor cadangan</string>
+    <string name="settings_import_body">Akun yang sudah ada akan dilewati</string>
+
+    <string name="settings_section_about">Tentang</string>
+    <string name="settings_version">Versi</string>
+    <string name="settings_offline_title">Sepenuhnya offline</string>
+    <string name="settings_offline_body">Aplikasi tidak memiliki izin internet. Data tidak pernah meninggalkan perangkat kecuali Anda mengekspornya.</string>
+
+    <string name="dialog_cancel">Batal</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_continue">Lanjutkan</string>
+    <string name="export_dialog_title">Kata sandi cadangan</string>
+    <string name="export_dialog_body">Kata sandi ini diperlukan untuk memulihkan cadangan dan tidak dapat dipulihkan jika lupa.</string>
+    <string name="import_dialog_title">Buka cadangan</string>
+    <string name="import_dialog_body">Masukkan kata sandi yang dipakai saat ekspor.</string>
+    <string name="password_label">Kata sandi</string>
+    <string name="password_confirm_label">Ulangi kata sandi</string>
+    <string name="password_show">Tampilkan</string>
+    <string name="password_hide">Sembunyikan</string>
+    <string name="password_too_short">Minimal %1$d karakter</string>
+    <string name="password_mismatch">Kata sandi tidak sama</string>
+    <string name="backup_exporting">Mengenkripsi cadangan…</string>
+    <string name="backup_importing">Mendekripsi dan mengimpor…</string>
+
+    <string name="backup_export_done">Cadangan terenkripsi disimpan</string>
+    <string name="backup_import_done_title">Impor selesai</string>
+    <string name="backup_import_done_body">Diimpor: %1$d\nDuplikat dilewati: %2$d\nEntri tidak valid: %3$d</string>
+    <string name="backup_error_not_backup">File ini bukan cadangan aplikasi ini.</string>
+    <string name="backup_error_version">Cadangan dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi.</string>
+    <string name="backup_error_password">Kata sandi salah atau file rusak.</string>
+    <string name="backup_error_content">Isi cadangan tidak valid.</string>
+    <string name="backup_error_too_large">File terlalu besar untuk sebuah cadangan.</string>
+    <string name="backup_error_empty">Belum ada akun untuk diekspor.</string>
+    <string name="backup_error_io">Gagal membaca atau menulis file.</string>
+    <string name="backup_error_keystore">Gagal mengenkripsi akun dengan Keystore perangkat.</string>
+</resources>
