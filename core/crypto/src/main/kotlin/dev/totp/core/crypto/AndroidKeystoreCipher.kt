@@ -65,9 +65,9 @@ class AndroidKeystoreCipher @Inject constructor() : SecretCipher {
     private inline fun <T> guarded(block: () -> Outcome<T, CipherError>): Outcome<T, CipherError> =
         try {
             block()
-        } catch (e: KeyPermanentlyInvalidatedException) {
+        } catch (_: KeyPermanentlyInvalidatedException) {
             Outcome.Failure(CipherError.KeyInvalidated)
-        } catch (e: AEADBadTagException) {
+        } catch (_: AEADBadTagException) {
             Outcome.Failure(CipherError.AuthenticationFailed)
         } catch (e: java.security.KeyStoreException) {
             Outcome.Failure(CipherError.KeyUnavailable(e))

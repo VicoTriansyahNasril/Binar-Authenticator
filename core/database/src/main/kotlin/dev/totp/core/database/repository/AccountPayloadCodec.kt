@@ -62,7 +62,7 @@ internal object AccountPayloadCodec {
             secretBytes.fill(0)
             parameters?.let { AccountPayload(issuer, accountName, secret, it) }
         }
-    } catch (e: IOException) {
+    } catch (_: IOException) {
         null
     }
 }

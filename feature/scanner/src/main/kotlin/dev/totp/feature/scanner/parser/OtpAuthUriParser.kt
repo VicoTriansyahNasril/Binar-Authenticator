@@ -129,9 +129,9 @@ object OtpAuthUriParser {
 
     private fun decode(value: String): String? = try {
         URLDecoder.decode(value, "UTF-8")
-    } catch (e: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         null
-    } catch (e: UnsupportedEncodingException) {
+    } catch (_: UnsupportedEncodingException) {
         null
     }
 

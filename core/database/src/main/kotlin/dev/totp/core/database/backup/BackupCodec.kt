@@ -47,9 +47,9 @@ internal object BackupCodec {
     fun decode(bytes: ByteArray): Outcome<DecodedBackup, Unit> {
         val document = try {
             json.decodeFromString(BackupDocument.serializer(), bytes.toString(Charsets.UTF_8))
-        } catch (e: SerializationException) {
+        } catch (_: SerializationException) {
             return Outcome.Failure(Unit)
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             return Outcome.Failure(Unit)
         }
         if (document.format != BackupDocument.FORMAT || document.version != BackupDocument.VERSION) {

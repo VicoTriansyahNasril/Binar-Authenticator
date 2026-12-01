@@ -75,9 +75,9 @@ class PasswordBackupCipher(
             cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, iv))
             cipher.updateAAD(data, 0, HEADER_BYTES)
             Outcome.Success(cipher.doFinal(data, HEADER_BYTES, data.size - HEADER_BYTES))
-        } catch (e: AEADBadTagException) {
+        } catch (_: AEADBadTagException) {
             Outcome.Failure(BackupCryptoError.WrongPasswordOrCorrupted)
-        } catch (e: GeneralSecurityException) {
+        } catch (_: GeneralSecurityException) {
             Outcome.Failure(BackupCryptoError.Malformed)
         } finally {
             key.fill(0)
