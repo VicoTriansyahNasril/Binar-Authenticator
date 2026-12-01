@@ -2,45 +2,50 @@ package dev.totp.core.designsystem.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
+
+internal val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(30.dp),
+)
+
+val LocalAvatarTones = staticCompositionLocalOf { LightAvatarTones }
+
+/** True when Material You colours are available on this OS version. */
+val supportsDynamicColor: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 @Composable
 fun TotpTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        dynamicColor && supportsDynamicColor -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> NeutralDarkScheme
-        else -> NeutralLightScheme
+        darkTheme -> DarkScheme
+        else -> LightScheme
     }
-    MaterialTheme(colorScheme = colorScheme, typography = Typography(), content = content)
-}
-
-object TotpTextStyles {
-    /**
-     * OTP digits. `tnum` gives every digit the same advance width so the code never
-     * shifts horizontally when it changes; slight tracking separates similar glyphs.
-     */
-    val OtpCode = TextStyle(
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 1.5.sp,
-        fontFeatureSettings = "tnum",
-    )
-
-    val Tabular = TextStyle(fontFeatureSettings = "tnum")
+    CompositionLocalProvider(LocalAvatarTones provides if (darkTheme) DarkAvatarTones else LightAvatarTones) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = AppTypography,
+            shapes = AppShapes,
+            content = content,
+        )
+    }
 }

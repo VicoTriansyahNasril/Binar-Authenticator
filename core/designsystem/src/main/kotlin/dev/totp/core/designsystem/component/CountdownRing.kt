@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,11 +38,11 @@ fun CountdownRing(
     now: LongState,
     periodSeconds: Int,
     modifier: Modifier = Modifier,
-    diameter: Dp = 30.dp,
-    strokeWidth: Dp = 2.5.dp,
+    diameter: Dp = 36.dp,
+    strokeWidth: Dp = 3.dp,
     normalColor: Color = MaterialTheme.colorScheme.primary,
     expiringColor: Color = MaterialTheme.colorScheme.error,
-    trackColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
+    trackColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
 ) {
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(diameter)) {
@@ -74,7 +75,8 @@ private fun RemainingSecondsLabel(now: LongState, periodSeconds: Int, normal: Co
         text = seconds.toString(),
         modifier = Modifier.clearAndSetSemantics { },
         style = TotpTextStyles.Tabular,
-        fontSize = 11.sp,
-        color = if (seconds * 1000L <= EXPIRING_THRESHOLD_MILLIS) expiring else normal.copy(alpha = 0.85f),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = if (seconds * 1000L <= EXPIRING_THRESHOLD_MILLIS) expiring else normal,
     )
 }
