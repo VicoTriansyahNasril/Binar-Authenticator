@@ -19,6 +19,7 @@ import dev.totp.authenticator.lock.LockState
 import dev.totp.feature.authenticator.navigation.ACCOUNT_ADDED_RESULT_KEY
 import dev.totp.feature.authenticator.navigation.AccountsRoute
 import dev.totp.feature.authenticator.navigation.accountsScreen
+import dev.totp.feature.scanner.navigation.ManualEntryRoute
 import dev.totp.feature.scanner.navigation.ScanRoute
 import dev.totp.feature.scanner.navigation.addAccountScreens
 import dev.totp.feature.scanner.navigation.navigateToManualEntry
@@ -45,6 +46,7 @@ fun TotpApp(
             // Drop half-entered secrets / a live camera. Settings stays so an in-flight
             // export or import (system file picker) can complete after unlocking.
             navController.popBackStack(ScanRoute, inclusive = true)
+            navController.popBackStack(ManualEntryRoute, inclusive = true)
             lifecycleOwner.withResumed { if (consumeAutoPrompt()) onUnlockRequest() }
         }
     }
@@ -61,7 +63,8 @@ fun TotpApp(
             popExitTransition = { fadeOut(tween(TRANSITION_MS)) },
         ) {
             accountsScreen(
-                onAddAccount = { navController.navigateToScanner() },
+                onScanQr = { navController.navigateToScanner() },
+                onManualEntry = { navController.navigateToManualEntry() },
                 onOpenSettings = { navController.navigateToSettings() },
             )
             addAccountScreens(

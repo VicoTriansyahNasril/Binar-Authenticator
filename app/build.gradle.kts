@@ -11,6 +11,7 @@ android {
         applicationId = "dev.totp.authenticator"
         versionCode = 1
         versionName = "1.0.0"
+        buildConfigField("boolean", "SECURE_WINDOW", "true")
     }
 
     buildFeatures {
@@ -20,6 +21,9 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            // Lets developers take screenshots / screen recordings while iterating on UI.
+            // Release builds always set FLAG_SECURE.
+            buildConfigField("boolean", "SECURE_WINDOW", "false")
         }
         release {
             isMinifyEnabled = true
@@ -52,7 +56,7 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.core)
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
