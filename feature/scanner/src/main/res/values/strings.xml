@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_title">Pindai kode QR</string>
+    <string name="scan_back">Kembali</string>
+    <string name="scan_hint">Arahkan kamera ke kode QR 2FA dari layanan Anda</string>
+    <string name="scan_manual">Masukkan kunci manual</string>
+    <string name="scan_saving">Menyimpan akun…</string>
+    <string name="scan_permission_title">Izin kamera diperlukan</string>
+    <string name="scan_permission_body">Kamera hanya dipakai untuk membaca kode QR di perangkat ini. Tidak ada gambar yang disimpan atau dikirim.</string>
+    <string name="scan_permission_grant">Izinkan kamera</string>
+    <string name="scan_permission_denied_body">Izin kamera ditolak secara permanen. Aktifkan di Pengaturan aplikasi, atau masukkan kunci secara manual.</string>
+    <string name="scan_permission_open_settings">Buka Pengaturan</string>
+    <string name="scan_camera_unavailable">Kamera tidak tersedia di perangkat ini. Masukkan kunci secara manual.</string>
+
+    <string name="scan_error_not_otpauth">Ini bukan kode QR autentikator (otpauth://).</string>
+    <string name="scan_error_migration">Format ekspor massal Google Authenticator belum didukung. Tambahkan akun satu per satu.</string>
+    <string name="scan_error_hotp">Kode berbasis penghitung (HOTP) tidak didukung. Hanya TOTP.</string>
+    <string name="scan_error_unknown_type">Jenis OTP pada kode QR tidak dikenali.</string>
+    <string name="scan_error_missing_label">Kode QR tidak berisi nama akun maupun penerbit.</string>
+    <string name="scan_error_label_too_long">Nama akun atau penerbit terlalu panjang.</string>
+    <string name="scan_error_missing_secret">Kode QR tidak berisi kunci rahasia.</string>
+    <string name="scan_error_invalid_secret">Kunci rahasia pada kode QR bukan Base32 yang valid.</string>
+    <string name="scan_error_secret_short">Kunci rahasia terlalu pendek (minimal 80 bit).</string>
+    <string name="scan_error_secret_long">Kunci rahasia terlalu panjang.</string>
+    <string name="scan_error_algorithm">Algoritma tidak didukung (hanya SHA1, SHA256, SHA512).</string>
+    <string name="scan_error_digits">Jumlah digit tidak didukung (hanya 6 atau 8).</string>
+    <string name="scan_error_period">Periode tidak didukung (10–300 detik).</string>
+    <string name="scan_error_malformed">Kode QR rusak atau formatnya tidak valid.</string>
+
+    <string name="add_error_duplicate">Akun ini sudah ada.</string>
+    <string name="add_error_keystore">Gagal mengenkripsi dengan Keystore perangkat. Coba lagi.</string>
+    <string name="add_error_storage">Gagal menyimpan. Periksa ruang penyimpanan perangkat.</string>
+    <string name="add_error_generic">Gagal menyimpan akun. Coba lagi.</string>
+
+    <string name="manual_title">Tambah akun manual</string>
+    <string name="manual_issuer">Penerbit (mis. GitHub)</string>
+    <string name="manual_account">Nama akun (mis. email)</string>
+    <string name="manual_secret">Kunci rahasia (Base32)</string>
+    <string name="manual_secret_show">Tampilkan</string>
+    <string name="manual_secret_hide">Sembunyikan</string>
+    <string name="manual_advanced">Opsi lanjutan</string>
+    <string name="manual_algorithm">Algoritma</string>
+    <string name="manual_digits">Jumlah digit</string>
+    <string name="manual_period">Periode (detik)</string>
+    <string name="manual_save">Simpan</string>
+    <string name="manual_advanced_hint">Biarkan default kecuali layanan menyebutkan nilai lain.</string>
+
+    <string name="manual_error_label_required">Isi penerbit atau nama akun.</string>
+    <string name="manual_error_label_too_long">Maksimal 128 karakter.</string>
+    <string name="manual_error_secret_required">Kunci rahasia wajib diisi.</string>
+    <string name="manual_error_secret_char">Karakter \"%1$s\" tidak valid. Gunakan A–Z dan 2–7.</string>
+    <string name="manual_error_secret_length">Panjang kunci tidak valid. Periksa apakah ada karakter yang terlewat.</string>
+    <string name="manual_error_secret_short">Kunci terlalu pendek (minimal 16 karakter / 80 bit).</string>
+    <string name="manual_error_secret_long">Kunci terlalu panjang.</string>
+    <string name="manual_error_period_nan">Masukkan angka.</string>
+    <string name="manual_error_period_range">Periode harus antara 10 dan 300 detik.</string>
+</resources>
