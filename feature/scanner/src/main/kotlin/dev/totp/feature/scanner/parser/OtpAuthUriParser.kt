@@ -3,6 +3,7 @@ package dev.totp.feature.scanner.parser
 import dev.totp.core.crypto.Base32
 import dev.totp.core.crypto.Base32Error
 import dev.totp.core.model.AccountLimits
+import dev.totp.core.model.AccountSource
 import dev.totp.core.model.NewAccount
 import dev.totp.core.model.OtpAlgorithm
 import dev.totp.core.model.OtpParameters
@@ -104,6 +105,7 @@ object OtpAuthUriParser {
                     accountName = accountName,
                     secret = OtpSecret(secretBytes),
                     parameters = OtpParameters(algorithm, digits, period),
+                    source = AccountSource.QrCode,
                 ),
             )
         } finally {

@@ -8,10 +8,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.totp.core.database.repository.AccountRepository
+import dev.totp.core.designsystem.component.ErrorText
 import dev.totp.core.model.AccountLimits
+import dev.totp.core.model.NewAccount
 import dev.totp.core.model.OtpAlgorithm
 import dev.totp.core.model.Outcome
-import dev.totp.core.designsystem.component.ErrorText
 import dev.totp.feature.scanner.toErrorText
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +27,7 @@ sealed interface ManualEntryEffect {
 /**
  * Form state is held as Compose snapshot state (not a StateFlow) so text fields update
  * synchronously — the pattern recommended for TextField state to avoid cursor jumps.
+ * Validation runs live; [visibleErrors] decides which problems are worth showing yet.
  */
 @HiltViewModel
 class ManualEntryViewModel @Inject constructor(
@@ -35,22 +37,32 @@ class ManualEntryViewModel @Inject constructor(
     var form by mutableStateOf(ManualEntryForm())
         private set
 
-    /** Errors are shown only after the first submit attempt, then live. */
-    var showErrors by mutableStateOf(false)
-        private set
-
     var isSaving by mutableStateOf(false)
         private set
 
     var saveError by mutableStateOf<ErrorText?>(null)
         private set
 
-    val errors: FormErrors by derivedStateOf {
-        when (val result = ManualEntryValidator.validate(form)) {
-            is Outcome.Failure -> result.error
+    /** Set by a save attempt: from then on every error is shown. */
+    private var submitted by mutableStateOf(false)
+
+    /** Fields that had focus at some point / fields that were left after having focus. */
+    private var focused by mutableStateOf(emptySet<ManualField>())
+    private var touched by mutableStateOf(emptySet<ManualField>())
+
+    private val validation by derivedStateOf { ManualEntryValidator.validate(form) }
+
+    /** The account the form describes, or null while it is incomplete. Drives the live preview. */
+    val validAccount: NewAccount? by derivedStateOf { (validation as? Outcome.Success)?.value }
+
+    val visibleErrors: FormErrors by derivedStateOf {
+        when (val result = validation) {
+            is Outcome.Failure -> result.error.visible(form, touched, submitted)
             is Outcome.Success -> FormErrors()
         }
     }
+
+    val canSave: Boolean get() = validAccount != null && !isSaving
 
     private val effectChannel = Channel<ManualEntryEffect>(Channel.BUFFERED)
     val effects: Flow<ManualEntryEffect> = effectChannel.receiveAsFlow()
@@ -62,18 +74,26 @@ class ManualEntryViewModel @Inject constructor(
     fun onDigitsChange(value: Int) = edit { it.copy(digits = value) }
     fun onPeriodChange(value: String) = edit { it.copy(period = value.filter(Char::isDigit).take(3)) }
 
+    fun onFocusChange(field: ManualField, hasFocus: Boolean) {
+        if (hasFocus) {
+            focused = focused + field
+        } else if (field in focused && field !in touched) {
+            touched = touched + field
+        }
+    }
+
     fun submit() {
         if (isSaving) return
-        showErrors = true
-        val account = when (val result = ManualEntryValidator.validate(form)) {
-            is Outcome.Failure -> return
-            is Outcome.Success -> result.value
-        }
+        submitted = true
+        val account = validAccount ?: return
         isSaving = true
         viewModelScope.launch {
             when (val saved = repository.add(account)) {
                 is Outcome.Success -> {
                     form = ManualEntryForm() // drop the secret from memory-held state
+                    submitted = false
+                    focused = emptySet()
+                    touched = emptySet()
                     effectChannel.send(ManualEntryEffect.Saved(saved.value.issuer.ifBlank { saved.value.accountName }))
                 }
                 is Outcome.Failure -> saveError = saved.error.toErrorText()

@@ -2,6 +2,7 @@ package dev.totp.feature.scanner
 
 import dev.totp.core.crypto.Base32
 import dev.totp.core.crypto.Base32Error
+import dev.totp.core.model.AccountSource
 import dev.totp.core.model.NewAccount
 import dev.totp.core.model.OtpAlgorithm
 import dev.totp.core.model.OtpSecret
@@ -31,6 +32,7 @@ class OtpAuthUriParserTest {
         assertEquals(OtpAlgorithm.SHA256, account.parameters.algorithm)
         assertEquals(8, account.parameters.digits)
         assertEquals(60, account.parameters.periodSeconds)
+        assertEquals(AccountSource.QrCode, account.source)
     }
 
     @Test

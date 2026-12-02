@@ -12,48 +12,34 @@ import android.view.HapticFeedbackConstants
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.NoPhotography
-import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.QrCodeScanner
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -66,22 +52,32 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -90,11 +86,27 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import dev.totp.core.designsystem.component.IconBadge
-import dev.totp.core.designsystem.component.MessagePanel
+import dev.totp.core.designsystem.component.BinarButton
+import dev.totp.core.designsystem.component.BinarIconButton
+import dev.totp.core.designsystem.component.ButtonVariant
+import dev.totp.core.designsystem.component.Callout
+import dev.totp.core.designsystem.component.CalloutTone
+import dev.totp.core.designsystem.component.Caption
+import dev.totp.core.designsystem.component.Overline
+import dev.totp.core.designsystem.component.StatePage
+import dev.totp.core.designsystem.icon.BinarIcons
+import dev.totp.core.designsystem.theme.Binar
+import dev.totp.core.designsystem.theme.BinarShapes
+import dev.totp.core.designsystem.theme.BinarType
 import dev.totp.feature.scanner.R
+import dev.totp.feature.scanner.formatAnnotated
 
 private enum class CameraPermission { Unknown, Granted, Denied, PermanentlyDenied }
+
+/** The camera page is dark in both themes. */
+private val ScannerPage = Color(0xFF151A26)
+private val ScannerHint = Color(0xFFC9CED9)
+private val ScanLine = Color(0xFF3D6BFF)
 
 @Composable
 internal fun ScannerRoute(
@@ -166,69 +178,303 @@ private fun ScannerScreen(
         onPauseOrDispose { }
     }
 
-    val cameraLive = hasCamera && !cameraFailed && permission == CameraPermission.Granted
-    if (cameraLive) {
-        LightSystemBarIcons()
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            key(cameraAttempt) {
-                QrCameraPreview(
-                    onQrDetected = onQrDetected,
-                    onCameraError = { cameraFailed = true },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            Viewfinder(Modifier.fillMaxSize())
-            CameraTopBar(onBack, Modifier.align(Alignment.TopStart))
-            StatusPanel(state, onManualEntry, Modifier.align(Alignment.BottomCenter))
+    val back = stringResource(R.string.scan_back)
+    when {
+        !hasCamera -> StatePage(
+            icon = BinarIcons.CameraOff,
+            title = stringResource(R.string.scan_no_camera_title),
+            body = stringResource(R.string.scan_no_camera_body),
+            onBack = onBack,
+            backLabel = back,
+        ) {
+            BinarButton(stringResource(R.string.scan_manual), onManualEntry, Modifier.fillMaxWidth())
         }
-    } else {
-        PanelScaffold(onBack = onBack) {
-            when {
-                !hasCamera -> CenteredPanel(
-                    icon = Icons.Outlined.NoPhotography,
-                    title = stringResource(R.string.scan_no_camera_title),
-                    body = stringResource(R.string.scan_no_camera_body),
-                    primaryLabel = stringResource(R.string.scan_manual),
-                    onPrimary = onManualEntry,
+        cameraFailed -> StatePage(
+            icon = BinarIcons.CameraOff,
+            title = stringResource(R.string.scan_camera_failed_title),
+            body = stringResource(R.string.scan_camera_failed_body),
+            onBack = onBack,
+            backLabel = back,
+        ) {
+            BinarButton(
+                stringResource(R.string.scan_retry),
+                onClick = {
+                    cameraFailed = false
+                    cameraAttempt++
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            ManualEntryActions(onManualEntry)
+        }
+        permission == CameraPermission.Granted -> CameraPage(
+            state = state,
+            cameraAttempt = cameraAttempt,
+            onBack = onBack,
+            onManualEntry = onManualEntry,
+            onQrDetected = onQrDetected,
+            onCameraError = { cameraFailed = true },
+        )
+        permission == CameraPermission.PermanentlyDenied -> StatePage(
+            icon = BinarIcons.CameraOff,
+            title = stringResource(R.string.scan_denied_title),
+            body = stringResource(R.string.scan_camera_purpose),
+            onBack = onBack,
+            backLabel = back,
+            extra = { PermissionSteps() },
+        ) {
+            BinarButton(stringResource(R.string.scan_denied_open_settings), { context.openAppSettings() }, Modifier.fillMaxWidth())
+            ManualEntryActions(onManualEntry)
+        }
+        else -> StatePage(
+            icon = BinarIcons.Scan,
+            title = stringResource(R.string.scan_permission_title),
+            body = stringResource(R.string.scan_camera_purpose),
+            onBack = onBack,
+            backLabel = back,
+        ) {
+            BinarButton(
+                stringResource(R.string.scan_permission_grant),
+                { launcher.launch(Manifest.permission.CAMERA) },
+                Modifier.fillMaxWidth(),
+            )
+            ManualEntryActions(onManualEntry)
+        }
+    }
+}
+
+/** Outline "Masukkan kunci manual" + the reassurance caption under the state-page actions. */
+@Composable
+private fun ColumnScope.ManualEntryActions(onManualEntry: () -> Unit) {
+    BinarButton(
+        stringResource(R.string.scan_manual),
+        onManualEntry,
+        Modifier.fillMaxWidth(),
+        variant = ButtonVariant.Outline,
+    )
+    Caption(stringResource(R.string.scan_without_camera), Modifier.padding(top = 4.dp))
+}
+
+/** The numbered "how to allow the camera" list on the permission-denied page. */
+@Composable
+private fun PermissionSteps() {
+    val c = Binar.colors
+    val emphasis = SpanStyle(fontWeight = FontWeight.Medium, color = c.textPrimary)
+    val steps = listOf(
+        AnnotatedString(stringResource(R.string.scan_denied_step_1)),
+        formatAnnotated(stringResource(R.string.scan_denied_step_2), stringResource(R.string.scan_denied_step_2_target), emphasis),
+        formatAnnotated(stringResource(R.string.scan_denied_step_3), stringResource(R.string.scan_denied_step_3_target), emphasis),
+    )
+    val style = BinarType.Body14.copy(lineHeight = (14 * 1.7).sp)
+    Column(Modifier.padding(top = 4.dp)) {
+        steps.forEachIndexed { index, step ->
+            Row {
+                Text(
+                    "${index + 1}.",
+                    style = style,
+                    color = c.textSecondary,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.width(20.dp).padding(end = 5.dp),
                 )
-                cameraFailed -> CenteredPanel(
-                    icon = Icons.Outlined.NoPhotography,
-                    title = stringResource(R.string.scan_camera_failed_title),
-                    body = stringResource(R.string.scan_camera_failed_body),
-                    primaryLabel = stringResource(R.string.scan_retry),
-                    onPrimary = {
-                        cameraFailed = false
-                        cameraAttempt++
-                    },
-                    secondaryLabel = stringResource(R.string.scan_manual),
-                    onSecondary = onManualEntry,
-                )
-                permission == CameraPermission.PermanentlyDenied -> CenteredPanel(
-                    icon = Icons.Outlined.PhotoCamera,
-                    title = stringResource(R.string.scan_permission_denied_title),
-                    body = stringResource(R.string.scan_permission_denied_body),
-                    primaryLabel = stringResource(R.string.scan_permission_open_settings),
-                    onPrimary = { context.openAppSettings() },
-                    secondaryLabel = stringResource(R.string.scan_manual),
-                    onSecondary = onManualEntry,
-                )
-                else -> CenteredPanel(
-                    icon = Icons.Outlined.PhotoCamera,
-                    title = stringResource(R.string.scan_permission_title),
-                    body = stringResource(R.string.scan_permission_body),
-                    primaryLabel = stringResource(R.string.scan_permission_grant),
-                    onPrimary = { launcher.launch(Manifest.permission.CAMERA) },
-                    secondaryLabel = stringResource(R.string.scan_manual),
-                    onSecondary = onManualEntry,
-                )
+                Text(step, style = style, color = c.textSecondary)
             }
         }
     }
 }
 
-/** Over the dark camera feed the status-bar icons must be light, whatever the app theme. */
 @Composable
-private fun LightSystemBarIcons() {
+private fun CameraPage(
+    state: ScannerUiState,
+    cameraAttempt: Int,
+    onBack: () -> Unit,
+    onManualEntry: () -> Unit,
+    onQrDetected: (String) -> Unit,
+    onCameraError: () -> Unit,
+) {
+    LightStatusBarIcons()
+    val torch = rememberCameraTorch()
+    Column(Modifier.fillMaxSize().background(ScannerPage)) {
+        CameraHeader(torch, onBack)
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .clipToBounds(),
+        ) {
+            key(cameraAttempt) {
+                QrCameraPreview(
+                    onQrDetected = onQrDetected,
+                    onCameraError = onCameraError,
+                    torch = torch,
+                    background = ScannerPage,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            Column(
+                Modifier.fillMaxSize().padding(bottom = 40.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Viewfinder()
+                Text(
+                    stringResource(R.string.scan_hint),
+                    style = BinarType.Body14,
+                    color = ScannerHint,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(max = 260.dp),
+                )
+            }
+        }
+        StatusPanel(state, onManualEntry)
+    }
+}
+
+@Composable
+private fun CameraHeader(torch: CameraTorch, onBack: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(start = 8.dp, end = 12.dp, top = 16.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BinarIconButton(BinarIcons.Back, stringResource(R.string.scan_back), onBack, tint = Color.White)
+        Text(
+            stringResource(R.string.scan_title),
+            style = BinarType.Title17,
+            color = Color.White,
+            maxLines = 1,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (torch.isAvailable) {
+            BinarIconButton(
+                icon = BinarIcons.Flashlight,
+                contentDescription = stringResource(if (torch.isOn) R.string.scan_torch_off else R.string.scan_torch_on),
+                onClick = torch::toggle,
+                tint = if (torch.isOn) ScannerPage else Color.White,
+                background = if (torch.isOn) Color.White else Color.Transparent,
+            )
+        }
+    }
+}
+
+/** Bottom sheet: scan error (if any), what is supported, and the manual-entry escape hatch. */
+@Composable
+private fun StatusPanel(state: ScannerUiState, onManualEntry: () -> Unit) {
+    val c = Binar.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(BinarShapes.ContentSheet)
+            .background(c.sheet)
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp)
+            .animateContentSize(),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        val error = state.error
+        when {
+            state.isSaving -> Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(44.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, trackColor = c.hairline, strokeWidth = 2.dp)
+                Text(stringResource(R.string.scan_saving), style = BinarType.Label14, color = c.textPrimary)
+            }
+            error != null -> Callout(
+                text = stringResource(error.body),
+                title = stringResource(error.title),
+                tone = CalloutTone.Danger,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Overline(stringResource(R.string.scan_supported_label))
+            Text(stringResource(R.string.scan_supported_body), style = BinarType.Body13, color = c.textMuted)
+        }
+        BinarButton(
+            stringResource(R.string.scan_manual_long),
+            onManualEntry,
+            Modifier.fillMaxWidth(),
+            variant = ButtonVariant.Outline,
+        )
+    }
+}
+
+/**
+ * 240dp window: four 36dp corner brackets (3dp, 16dp outer radius) and a scan line that
+ * sweeps top to bottom. The camera outside the window is dimmed towards the page colour.
+ */
+@Composable
+private fun Viewfinder() {
+    val context = LocalContext.current
+    val animate = remember {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+    }
+    val travel = if (animate) {
+        rememberInfiniteTransition(label = "scan").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                tween(durationMillis = 1_800, easing = CubicBezierEasing(0.45f, 0f, 0.55f, 1f)),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "scanLine",
+        )
+    } else {
+        null
+    }
+
+    Box(
+        Modifier
+            .size(240.dp)
+            .drawBehind {
+                // Everything but the window, so the dimming spans the whole camera area.
+                val dim = Path().apply {
+                    fillType = PathFillType.EvenOdd
+                    addRect(Rect(-size.width * 10, -size.height * 10, size.width * 11, size.height * 11))
+                    addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(16.dp.toPx())))
+                }
+                drawPath(dim, ScannerPage.copy(alpha = 0.55f))
+            },
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = 3.dp.toPx()
+            val half = stroke / 2
+            val arm = 36.dp.toPx()
+            val r = 16.dp.toPx() - half
+            val corner = Path().apply {
+                moveTo(half, arm)
+                lineTo(half, half + r)
+                arcTo(Rect(half, half, half + 2 * r, half + 2 * r), 180f, 90f, false)
+                lineTo(arm, half)
+            }
+            val center = Offset(size.width / 2, size.height / 2)
+            for ((sx, sy) in listOf(1f to 1f, -1f to 1f, 1f to -1f, -1f to -1f)) {
+                scale(sx, sy, pivot = center) { drawPath(corner, Color.White, style = Stroke(stroke)) }
+            }
+        }
+        Box(
+            Modifier
+                .padding(start = 14.dp, end = 14.dp, top = 2.dp)
+                .fillMaxWidth()
+                .height(2.dp)
+                .graphicsLayer {
+                    translationY = (travel?.value ?: 0f) * 236.dp.toPx()
+                    alpha = 0.9f
+                }
+                .background(ScanLine, RoundedCornerShape(2.dp)),
+        )
+    }
+}
+
+/** Over the dark camera page the status-bar icons must be light, whatever the app theme. */
+@Composable
+private fun LightStatusBarIcons() {
     val activity = LocalActivity.current ?: return
     val view = LocalView.current
     DisposableEffect(activity, view) {
@@ -236,171 +482,6 @@ private fun LightSystemBarIcons() {
         val previous = controller.isAppearanceLightStatusBars
         controller.isAppearanceLightStatusBars = false
         onDispose { controller.isAppearanceLightStatusBars = previous }
-    }
-}
-
-@Composable
-private fun CameraTopBar(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(
-            onClick = onBack,
-            colors = IconButtonDefaults.iconButtonColors(
-                containerColor = Color.Black.copy(alpha = 0.35f),
-                contentColor = Color.White,
-            ),
-        ) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.scan_back))
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.scan_title), style = MaterialTheme.typography.titleMedium, color = Color.White)
-    }
-}
-
-@Composable
-private fun StatusPanel(state: ScannerUiState, onManualEntry: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(
-            Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            AnimatedContent(
-                targetState = state,
-                transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(150)) },
-                contentKey = { s -> s.isSaving to s.error },
-                label = "status",
-            ) { s ->
-                when {
-                    s.isSaving -> Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                        Spacer(Modifier.width(14.dp))
-                        Text(stringResource(R.string.scan_saving), style = MaterialTheme.typography.titleSmall)
-                    }
-                    s.error != null -> MessagePanel(
-                        title = stringResource(s.error.title),
-                        body = stringResource(s.error.body),
-                    )
-                    else -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(
-                            Icons.Outlined.QrCodeScanner,
-                            size = 44.dp,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                        Spacer(Modifier.width(14.dp))
-                        Column {
-                            Text(stringResource(R.string.scan_hint_title), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                stringResource(R.string.scan_hint_body),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-            FilledTonalButton(onClick = onManualEntry, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Icon(Icons.Outlined.Keyboard, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.scan_manual))
-            }
-        }
-    }
-}
-
-/** Dims everything except a centred square and marks it with rounded corner brackets. */
-@Composable
-private fun Viewfinder(modifier: Modifier) {
-    Canvas(modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-        // Leave room for the bottom panel: centre the window in the upper ~70%.
-        val side = minOf(size.width * 0.70f, size.height * 0.42f)
-        val center = Offset(size.width / 2, size.height * 0.40f)
-        val topLeft = Offset(center.x - side / 2, center.y - side / 2)
-        val radius = 28.dp.toPx()
-        drawRect(Color.Black.copy(alpha = 0.55f))
-        drawRoundRect(Color.Transparent, topLeft, Size(side, side), CornerRadius(radius), blendMode = BlendMode.Clear)
-
-        val arm = side * 0.16f
-        val stroke = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
-        val l = topLeft.x
-        val t = topLeft.y
-        val r = l + side
-        val b = t + side
-        listOf(
-            Path().apply { moveTo(l, t + arm); lineTo(l, t + radius); quadraticTo(l, t, l + radius, t); lineTo(l + arm, t) },
-            Path().apply { moveTo(r - arm, t); lineTo(r - radius, t); quadraticTo(r, t, r, t + radius); lineTo(r, t + arm) },
-            Path().apply { moveTo(r, b - arm); lineTo(r, b - radius); quadraticTo(r, b, r - radius, b); lineTo(r - arm, b) },
-            Path().apply { moveTo(l + arm, b); lineTo(l + radius, b); quadraticTo(l, b, l, b - radius); lineTo(l, b - arm) },
-        ).forEach { drawPath(it, Color.White, style = stroke) }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PanelScaffold(onBack: () -> Unit, content: @Composable () -> Unit) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.scan_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.scan_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { content() }
-    }
-}
-
-@Composable
-private fun CenteredPanel(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    primaryLabel: String,
-    onPrimary: () -> Unit,
-    secondaryLabel: String? = null,
-    onSecondary: (() -> Unit)? = null,
-) {
-    Column(
-        Modifier.widthIn(max = 420.dp).padding(horizontal = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            Modifier.size(96.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(40.dp))
-        }
-        Spacer(Modifier.height(24.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(28.dp))
-        Button(onClick = onPrimary, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(primaryLabel) }
-        if (secondaryLabel != null && onSecondary != null) {
-            Spacer(Modifier.height(10.dp))
-            FilledTonalButton(onClick = onSecondary, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Icon(Icons.Outlined.Keyboard, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(secondaryLabel)
-            }
-        }
     }
 }
 
