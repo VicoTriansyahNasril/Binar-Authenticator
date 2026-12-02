@@ -3,6 +3,7 @@ package dev.totp.core.database
 import dev.totp.core.crypto.Base32
 import dev.totp.core.database.backup.BackupCodec
 import dev.totp.core.model.Account
+import dev.totp.core.model.AccountSource
 import dev.totp.core.model.OtpAlgorithm
 import dev.totp.core.model.OtpParameters
 import dev.totp.core.model.OtpSecret
@@ -25,12 +26,22 @@ class BackupCodecTest {
 
     @Test
     fun roundTrip_keepsAccountData() {
-        val decoded = (BackupCodec.decode(BackupCodec.encode(listOf(account), 0L)) as Outcome.Success).value
+        val decoded = (BackupCodec.decode(BackupCodec.encode(listOf(account), emptyMap(), 0L)) as Outcome.Success).value
         val restored = decoded.accounts.single()
         assertEquals(0, decoded.invalidEntries)
         assertTrue(account.isSameAs(restored))
         assertEquals(account.parameters, restored.parameters)
         assertEquals(true, restored.isPinned)
+        assertEquals(listOf(null), decoded.groups)
+    }
+
+    @Test
+    fun roundTrip_keepsGroupLabelAndMarksSourceAsBackup() {
+        val grouped = account.copy(groupId = "g1")
+        val bytes = BackupCodec.encode(listOf(grouped), mapOf("g1" to "Kerja"), 0L)
+        val decoded = (BackupCodec.decode(bytes) as Outcome.Success).value
+        assertEquals(listOf("Kerja"), decoded.groups)
+        assertEquals(AccountSource.Backup, decoded.accounts.single().source)
     }
 
     @Test

@@ -9,6 +9,13 @@ data class Account(
     val parameters: OtpParameters,
     val isPinned: Boolean,
     val createdAtMillis: Long,
+    /** Local label only; null = "Tanpa grup". */
+    val groupId: String? = null,
+    /** Manual sort position (ascending). Ties fall back to [createdAtMillis]. */
+    val position: Long = 0L,
+    /** How often a code was copied; counted on-device for the "most copied" sort. */
+    val copyCount: Int = 0,
+    val source: AccountSource = AccountSource.Unknown,
 ) {
     /** Same secret + same label = the same account (used to skip duplicates). */
     fun isSameAs(other: NewAccount): Boolean =
@@ -24,7 +31,23 @@ data class NewAccount(
     val secret: OtpSecret,
     val parameters: OtpParameters,
     val isPinned: Boolean = false,
+    val groupId: String? = null,
+    val source: AccountSource = AccountSource.Unknown,
 )
+
+/** How an account got into the vault, shown on the edit screen. */
+enum class AccountSource { Unknown, QrCode, Manual, Backup }
+
+/** A user-defined label for organising accounts. Plaintext: it holds no secret material. */
+data class AccountGroup(
+    val id: String,
+    val name: String,
+    val position: Long,
+)
+
+object GroupLimits {
+    const val MAX_NAME_LENGTH = 32
+}
 
 object AccountLimits {
     const val MAX_LABEL_LENGTH = 128
@@ -46,4 +69,9 @@ data class ImportSummary(
     val imported: Int,
     val skippedDuplicates: Int,
     val skippedInvalid: Int,
+    /** Entries that already existed on the device (kept or skipped per [DuplicatePolicy]). */
+    val duplicatesFound: Int = skippedDuplicates,
 )
+
+/** What an import does with entries that already exist on the device. */
+enum class DuplicatePolicy { Skip, KeepBoth }

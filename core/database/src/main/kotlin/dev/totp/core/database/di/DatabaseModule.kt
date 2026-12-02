@@ -17,8 +17,11 @@ import dagger.hilt.components.SingletonComponent
 import dev.totp.core.database.backup.BackupRepository
 import dev.totp.core.database.backup.EncryptedBackupRepository
 import dev.totp.core.database.repository.AccountRepository
+import dev.totp.core.database.repository.GroupRepository
+import dev.totp.core.database.repository.RoomGroupRepository
 import dev.totp.core.database.repository.VaultAccountRepository
 import dev.totp.core.database.room.AccountDao
+import dev.totp.core.database.room.GroupDao
 import dev.totp.core.database.room.VaultDatabase
 import dev.totp.core.database.settings.DataStoreSettingsRepository
 import dev.totp.core.database.settings.SettingsRepository
@@ -37,6 +40,9 @@ abstract class DatabaseModule {
     internal abstract fun bindAccountRepository(impl: VaultAccountRepository): AccountRepository
 
     @Binds
+    internal abstract fun bindGroupRepository(impl: RoomGroupRepository): GroupRepository
+
+    @Binds
     internal abstract fun bindBackupRepository(impl: EncryptedBackupRepository): BackupRepository
 
     @Binds
@@ -50,6 +56,9 @@ abstract class DatabaseModule {
 
         @Provides
         fun provideAccountDao(db: VaultDatabase): AccountDao = db.accountDao()
+
+        @Provides
+        fun provideGroupDao(db: VaultDatabase): GroupDao = db.groupDao()
 
         @Provides
         @Singleton

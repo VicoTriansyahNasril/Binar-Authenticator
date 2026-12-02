@@ -104,7 +104,7 @@ class PasswordBackupCipher(
 
     companion object {
         /** OWASP-recommended order of magnitude for PBKDF2-HMAC-SHA256, tuned for phones. */
-        const val DEFAULT_ITERATIONS = 310_000
+        const val DEFAULT_ITERATIONS = 600_000
         const val MIN_ITERATIONS = 1_000
         const val MAX_ITERATIONS = 5_000_000
 

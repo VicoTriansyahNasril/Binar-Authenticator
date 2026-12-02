@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 /**
  * One account row. Everything that identifies the account (issuer, name, secret,
  * parameters) lives only inside [ciphertext]; the plaintext columns are the minimum
- * needed for ordering and carry no secret material.
+ * needed for ordering and organising, and carry no secret material.
  */
 @Entity(
     tableName = "accounts",
@@ -28,4 +28,24 @@ class AccountEntity(
     val isPinned: Boolean,
     @ColumnInfo(name = "created_at")
     val createdAtMillis: Long,
+    @ColumnInfo(name = "group_id", defaultValue = "NULL")
+    val groupId: String? = null,
+    @ColumnInfo(name = "position", defaultValue = "0")
+    val position: Long = 0L,
+    @ColumnInfo(name = "copy_count", defaultValue = "0")
+    val copyCount: Int = 0,
+    /** [dev.totp.core.model.AccountSource] ordinal-free name; unknown values read as Unknown. */
+    @ColumnInfo(name = "source", defaultValue = "'Unknown'")
+    val source: String = "Unknown",
+)
+
+@Entity(tableName = "account_groups")
+class GroupEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id")
+    val id: String,
+    @ColumnInfo(name = "name")
+    val name: String,
+    @ColumnInfo(name = "position")
+    val position: Long,
 )

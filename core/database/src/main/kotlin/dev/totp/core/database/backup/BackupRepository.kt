@@ -4,50 +4,69 @@ import dev.totp.core.crypto.BackupCryptoError
 import dev.totp.core.crypto.PasswordBackupCipher
 import dev.totp.core.database.di.DefaultDispatcher
 import dev.totp.core.database.repository.AccountRepository
+import dev.totp.core.database.repository.GroupRepository
 import dev.totp.core.model.BackupError
+import dev.totp.core.model.DuplicatePolicy
 import dev.totp.core.model.EpochClock
 import dev.totp.core.model.ImportSummary
 import dev.totp.core.model.Outcome
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+/** A sealed backup plus how many accounts it holds (for the "last backup" line). */
+class ExportedBackup(val bytes: ByteArray, val accountCount: Int)
+
 interface BackupRepository {
     /** Produces the encrypted backup file contents. */
-    suspend fun export(password: CharArray): Outcome<ByteArray, BackupError>
+    suspend fun export(password: CharArray): Outcome<ExportedBackup, BackupError>
 
-    suspend fun import(data: ByteArray, password: CharArray): Outcome<ImportSummary, BackupError>
+    suspend fun import(
+        data: ByteArray,
+        password: CharArray,
+        duplicates: DuplicatePolicy = DuplicatePolicy.Skip,
+    ): Outcome<ImportSummary, BackupError>
 
     companion object {
-        const val MIN_PASSWORD_LENGTH = 8
+        const val MIN_PASSWORD_LENGTH = 12
 
         /** A vault of thousands of accounts is still far below this. */
         const val MAX_FILE_BYTES = 5 * 1024 * 1024
+
+        const val FILE_EXTENSION = "otpbak"
     }
 }
 
 internal class EncryptedBackupRepository @Inject constructor(
     private val accounts: AccountRepository,
+    private val groups: GroupRepository,
     private val cipher: PasswordBackupCipher,
     private val clock: EpochClock,
     @DefaultDispatcher private val cpu: CoroutineDispatcher,
 ) : BackupRepository {
 
-    override suspend fun export(password: CharArray): Outcome<ByteArray, BackupError> {
+    override suspend fun export(password: CharArray): Outcome<ExportedBackup, BackupError> {
         val snapshot = accounts.snapshot()
         if (snapshot.loadFailed) return Outcome.Failure(BackupError.Io(null))
         if (snapshot.accounts.isEmpty()) return Outcome.Failure(BackupError.EmptyVault)
+        val groupNames = groups.groups.first().associate { it.id to it.name }
         return withContext(cpu) {
-            val plaintext = BackupCodec.encode(snapshot.accounts, clock.currentTimeMillis())
+            val ordered = snapshot.accounts.sortedWith(compareBy({ it.position }, { it.createdAtMillis }))
+            val plaintext = BackupCodec.encode(ordered, groupNames, clock.currentTimeMillis())
             try {
-                Outcome.Success(cipher.seal(plaintext, password))
+                Outcome.Success(ExportedBackup(cipher.seal(plaintext, password), ordered.size))
             } finally {
                 plaintext.fill(0)
             }
         }
     }
 
-    override suspend fun import(data: ByteArray, password: CharArray): Outcome<ImportSummary, BackupError> {
+    override suspend fun import(
+        data: ByteArray,
+        password: CharArray,
+        duplicates: DuplicatePolicy,
+    ): Outcome<ImportSummary, BackupError> {
         if (data.size > BackupRepository.MAX_FILE_BYTES) return Outcome.Failure(BackupError.FileTooLarge)
 
         val plaintext = when (val opened = withContext(cpu) { cipher.open(data, password) }) {
@@ -63,13 +82,22 @@ internal class EncryptedBackupRepository @Inject constructor(
             plaintext.fill(0)
         }
 
-        return when (val added = accounts.addAll(decoded.accounts)) {
+        // Group labels are matched by name, so importing twice never duplicates a group.
+        val groupIds = HashMap<String, String?>()
+        val withGroups = decoded.accounts.mapIndexed { index, account ->
+            val label = decoded.groups[index] ?: return@mapIndexed account
+            val id = groupIds.getOrPut(label.lowercase()) { (groups.findOrCreate(label) as? Outcome.Success)?.value?.id }
+            account.copy(groupId = id)
+        }
+
+        return when (val added = accounts.addAll(withGroups, duplicates)) {
             is Outcome.Failure -> Outcome.Failure(BackupError.Vault(added.error))
             is Outcome.Success -> Outcome.Success(
                 ImportSummary(
                     imported = added.value.added,
                     skippedDuplicates = added.value.skippedDuplicates,
                     skippedInvalid = decoded.invalidEntries,
+                    duplicatesFound = added.value.duplicatesFound,
                 ),
             )
         }

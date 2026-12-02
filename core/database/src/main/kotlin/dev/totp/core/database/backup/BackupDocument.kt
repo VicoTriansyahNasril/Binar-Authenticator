@@ -27,4 +27,6 @@ internal data class BackupEntry(
     @SerialName("digits") val digits: Int,
     @SerialName("period") val period: Int,
     @SerialName("pinned") val pinned: Boolean = false,
+    /** Group label; absent in backups made before groups existed. Order = list order. */
+    @SerialName("group") val group: String? = null,
 )

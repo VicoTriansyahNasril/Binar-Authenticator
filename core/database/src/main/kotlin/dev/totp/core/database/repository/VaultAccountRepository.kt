@@ -9,6 +9,8 @@ import dev.totp.core.database.di.IoDispatcher
 import dev.totp.core.database.room.AccountDao
 import dev.totp.core.database.room.AccountEntity
 import dev.totp.core.model.Account
+import dev.totp.core.model.AccountSource
+import dev.totp.core.model.DuplicatePolicy
 import dev.totp.core.model.EpochClock
 import dev.totp.core.model.NewAccount
 import dev.totp.core.model.Outcome
@@ -55,12 +57,24 @@ internal class VaultAccountRepository @Inject constructor(
         .flowOn(io)
         .shareIn(scope, SharingStarted.WhileSubscribed(SHARE_TIMEOUT_MS), replay = 1)
 
-    override suspend fun snapshot(): VaultSnapshot = withContext(io) { decryptAll(dao.getAll()) }
+    override suspend fun snapshot(): VaultSnapshot = withContext(io) {
+        try {
+            decryptAll(dao.getAll())
+        } catch (_: SQLException) {
+            VaultSnapshot(emptyList(), unreadableCount = 0, loadFailed = true)
+        }
+    }
 
     override suspend fun add(account: NewAccount): Outcome<Account, VaultError> = write {
         val existing = decryptAll(dao.getAll()).accounts
         if (existing.any { it.isSameAs(account) }) return@write Outcome.Failure(VaultError.DuplicateAccount)
-        when (val sealed = seal(account, UUID.randomUUID().toString(), clock.currentTimeMillis())) {
+        val meta = RowMeta(
+            createdAt = clock.currentTimeMillis(),
+            position = dao.maxPosition() + 1,
+            groupId = account.groupId,
+            source = account.source,
+        )
+        when (val sealed = seal(account, UUID.randomUUID().toString(), meta)) {
             is Outcome.Failure -> sealed
             is Outcome.Success -> {
                 dao.insert(sealed.value.first)
@@ -69,18 +83,27 @@ internal class VaultAccountRepository @Inject constructor(
         }
     }
 
-    override suspend fun addAll(accounts: List<NewAccount>): Outcome<AddAllResult, VaultError> = write {
+    override suspend fun addAll(
+        accounts: List<NewAccount>,
+        duplicates: DuplicatePolicy,
+    ): Outcome<AddAllResult, VaultError> = write {
         val known = decryptAll(dao.getAll()).accounts.toMutableList()
         val entities = ArrayList<AccountEntity>(accounts.size)
-        var duplicates = 0
+        var found = 0
+        var skipped = 0
         val baseTime = clock.currentTimeMillis()
+        var position = dao.maxPosition()
         accounts.forEachIndexed { index, candidate ->
             if (known.any { it.isSameAs(candidate) }) {
-                duplicates++
-                return@forEachIndexed
+                found++
+                if (duplicates == DuplicatePolicy.Skip) {
+                    skipped++
+                    return@forEachIndexed
+                }
             }
-            // Distinct timestamps keep the backup's original ordering stable.
-            when (val sealed = seal(candidate, UUID.randomUUID().toString(), baseTime + index)) {
+            // Distinct timestamps + positions keep the backup's original ordering stable.
+            val meta = RowMeta(baseTime + index, ++position, candidate.groupId, candidate.source, candidate.isPinned)
+            when (val sealed = seal(candidate, UUID.randomUUID().toString(), meta)) {
                 is Outcome.Failure -> return@write sealed
                 is Outcome.Success -> {
                     entities += sealed.value.first
@@ -89,7 +112,7 @@ internal class VaultAccountRepository @Inject constructor(
             }
         }
         dao.insertAll(entities)
-        Outcome.Success(AddAllResult(added = entities.size, skippedDuplicates = duplicates))
+        Outcome.Success(AddAllResult(added = entities.size, skippedDuplicates = skipped, duplicatesFound = found))
     }
 
     override suspend fun delete(id: String): Outcome<Unit, VaultError> = write {
@@ -99,7 +122,15 @@ internal class VaultAccountRepository @Inject constructor(
 
     override suspend fun restore(account: Account): Outcome<Unit, VaultError> = write {
         val payload = NewAccount(account.issuer, account.accountName, account.secret, account.parameters, account.isPinned)
-        when (val sealed = seal(payload, account.id, account.createdAtMillis)) {
+        val meta = RowMeta(
+            createdAt = account.createdAtMillis,
+            position = account.position,
+            groupId = account.groupId,
+            source = account.source,
+            pinned = account.isPinned,
+            copyCount = account.copyCount,
+        )
+        when (val sealed = seal(payload, account.id, meta)) {
             is Outcome.Failure -> sealed
             is Outcome.Success -> {
                 dao.upsert(sealed.value.first)
@@ -110,6 +141,43 @@ internal class VaultAccountRepository @Inject constructor(
 
     override suspend fun setPinned(id: String, pinned: Boolean): Outcome<Unit, VaultError> = write {
         if (dao.updatePinned(id, pinned) > 0) Outcome.Success(Unit) else Outcome.Failure(VaultError.NotFound)
+    }
+
+    override suspend fun setGroup(id: String, groupId: String?): Outcome<Unit, VaultError> = write {
+        if (dao.updateGroup(id, groupId) > 0) Outcome.Success(Unit) else Outcome.Failure(VaultError.NotFound)
+    }
+
+    override suspend fun rename(id: String, issuer: String, accountName: String): Outcome<Unit, VaultError> = write {
+        val row = dao.getById(id) ?: return@write Outcome.Failure(VaultError.NotFound)
+        val current = decryptRow(row) ?: return@write Outcome.Failure(VaultError.KeyInvalidated)
+        val payload = NewAccount(issuer, accountName, current.secret, current.parameters)
+        val meta = RowMeta(row.createdAtMillis, row.position, row.groupId, current.source, row.isPinned, row.copyCount)
+        when (val sealed = seal(payload, id, meta)) {
+            is Outcome.Failure -> sealed
+            is Outcome.Success -> {
+                val entity = sealed.value.first
+                if (dao.updateCiphertext(id, entity.iv, entity.ciphertext) > 0) {
+                    Outcome.Success(Unit)
+                } else {
+                    Outcome.Failure(VaultError.NotFound)
+                }
+            }
+        }
+    }
+
+    override suspend fun reorder(orderedIds: List<String>): Outcome<Unit, VaultError> = write {
+        val listed = orderedIds.toHashSet()
+        val rest = dao.getAll().map { it.id }.filterNot { it in listed }
+        dao.updatePositions(orderedIds + rest)
+        Outcome.Success(Unit)
+    }
+
+    override suspend fun recordCopy(id: String) {
+        // Best effort: a failed counter update must never get in the way of copying a code.
+        write {
+            dao.incrementCopyCount(id)
+            Outcome.Success(Unit)
+        }
     }
 
     override suspend fun purgeUnreadable(): Outcome<Int, VaultError> = write {
@@ -132,24 +200,49 @@ internal class VaultAccountRepository @Inject constructor(
         }
     }
 
-    private fun seal(account: NewAccount, id: String, createdAt: Long): Outcome<Pair<AccountEntity, Account>, VaultError> {
+    /** Plaintext row metadata that travels alongside the sealed payload. */
+    private class RowMeta(
+        val createdAt: Long,
+        val position: Long,
+        val groupId: String?,
+        val source: AccountSource,
+        val pinned: Boolean? = null,
+        val copyCount: Int = 0,
+    )
+
+    private fun seal(account: NewAccount, id: String, meta: RowMeta): Outcome<Pair<AccountEntity, Account>, VaultError> {
         val plaintext = AccountPayloadCodec.encode(
             AccountPayload(account.issuer.trim(), account.accountName.trim(), account.secret, account.parameters),
         )
+        val pinned = meta.pinned ?: account.isPinned
         try {
             return when (val result = cipher.encrypt(plaintext, aad(id))) {
                 is Outcome.Failure -> Outcome.Failure(result.error.toVaultError())
                 is Outcome.Success -> {
                     val box = result.value
-                    val entity = AccountEntity(id, box.iv, box.ciphertext, account.isPinned, createdAt)
+                    val entity = AccountEntity(
+                        id = id,
+                        iv = box.iv,
+                        ciphertext = box.ciphertext,
+                        isPinned = pinned,
+                        createdAtMillis = meta.createdAt,
+                        groupId = meta.groupId,
+                        position = meta.position,
+                        copyCount = meta.copyCount,
+                        source = meta.source.name,
+                    )
                     val decrypted = Account(
                         id = id,
                         issuer = account.issuer.trim(),
                         accountName = account.accountName.trim(),
                         secret = account.secret,
                         parameters = account.parameters,
-                        isPinned = account.isPinned,
-                        createdAtMillis = createdAt,
+                        isPinned = pinned,
+                        createdAtMillis = meta.createdAt,
+                        groupId = meta.groupId,
+                        position = meta.position,
+                        copyCount = meta.copyCount,
+                        source = meta.source,
                     )
                     cache[id] = CachedAccount(box.ciphertext, decrypted)
                     Outcome.Success(entity to decrypted)
@@ -173,7 +266,7 @@ internal class VaultAccountRepository @Inject constructor(
 
     private fun decryptRow(row: AccountEntity): Account? {
         cache[row.id]?.takeIf { it.ciphertext.contentEquals(row.ciphertext) }?.let {
-            return it.account.copy(isPinned = row.isPinned, createdAtMillis = row.createdAtMillis)
+            return it.account.withRow(row)
         }
         val plaintext = (cipher.decrypt(SealedBox(row.iv, row.ciphertext), aad(row.id)) as? Outcome.Success)?.value
             ?: return null
@@ -187,7 +280,7 @@ internal class VaultAccountRepository @Inject constructor(
                 parameters = payload.parameters,
                 isPinned = row.isPinned,
                 createdAtMillis = row.createdAtMillis,
-            )
+            ).withRow(row)
             cache[row.id] = CachedAccount(row.ciphertext, account)
             return account
         } finally {
@@ -201,6 +294,15 @@ internal class VaultAccountRepository @Inject constructor(
         const val SHARE_TIMEOUT_MS = 5_000L
 
         fun aad(id: String): ByteArray = "account:$id".toByteArray(Charsets.UTF_8)
+
+        fun Account.withRow(row: AccountEntity): Account = copy(
+            isPinned = row.isPinned,
+            createdAtMillis = row.createdAtMillis,
+            groupId = row.groupId,
+            position = row.position,
+            copyCount = row.copyCount,
+            source = AccountSource.entries.firstOrNull { it.name == row.source } ?: AccountSource.Unknown,
+        )
 
         fun CipherError.toVaultError(): VaultError = when (this) {
             is CipherError.KeyUnavailable -> VaultError.KeystoreUnavailable

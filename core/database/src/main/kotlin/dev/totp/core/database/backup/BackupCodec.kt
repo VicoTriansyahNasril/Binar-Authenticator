@@ -3,6 +3,7 @@ package dev.totp.core.database.backup
 import dev.totp.core.crypto.Base32
 import dev.totp.core.model.Account
 import dev.totp.core.model.AccountLimits
+import dev.totp.core.model.AccountSource
 import dev.totp.core.model.NewAccount
 import dev.totp.core.model.OtpAlgorithm
 import dev.totp.core.model.OtpParameters
@@ -11,7 +12,8 @@ import dev.totp.core.model.Outcome
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-internal class DecodedBackup(val accounts: List<NewAccount>, val invalidEntries: Int)
+/** [groups] runs parallel to [accounts]: the group label of each entry, or null. */
+internal class DecodedBackup(val accounts: List<NewAccount>, val groups: List<String?>, val invalidEntries: Int)
 
 /** JSON <-> domain mapping for backups, with per-entry validation on the way in. */
 internal object BackupCodec {
@@ -20,7 +22,8 @@ internal object BackupCodec {
         encodeDefaults = true
     }
 
-    fun encode(accounts: List<Account>, exportedAtMillis: Long): ByteArray {
+    /** [accounts] must already be in the user's manual order; [groupNames] maps group id → label. */
+    fun encode(accounts: List<Account>, groupNames: Map<String, String>, exportedAtMillis: Long): ByteArray {
         val document = BackupDocument(
             exportedAtMillis = exportedAtMillis,
             accounts = accounts.map { account ->
@@ -34,6 +37,7 @@ internal object BackupCodec {
                         digits = account.parameters.digits,
                         period = account.parameters.periodSeconds,
                         pinned = account.isPinned,
+                        group = account.groupId?.let(groupNames::get),
                     )
                 } finally {
                     secret.fill(0)
@@ -55,8 +59,10 @@ internal object BackupCodec {
         if (document.format != BackupDocument.FORMAT || document.version != BackupDocument.VERSION) {
             return Outcome.Failure(Unit)
         }
-        val valid = document.accounts.mapNotNull(::toNewAccount)
-        return Outcome.Success(DecodedBackup(valid, document.accounts.size - valid.size))
+        val valid = document.accounts.mapNotNull { entry -> toNewAccount(entry)?.let { it to entry.group?.trim()?.ifEmpty { null } } }
+        return Outcome.Success(
+            DecodedBackup(valid.map { it.first }, valid.map { it.second }, document.accounts.size - valid.size),
+        )
     }
 
     private fun toNewAccount(entry: BackupEntry): NewAccount? {
@@ -69,7 +75,7 @@ internal object BackupCodec {
         val bytes = (Base32.decode(entry.secret) as? Outcome.Success)?.value ?: return null
         try {
             if (bytes.size !in OtpSecret.MIN_BYTES..OtpSecret.MAX_BYTES) return null
-            return NewAccount(issuer, name, OtpSecret(bytes), parameters, isPinned = entry.pinned)
+            return NewAccount(issuer, name, OtpSecret(bytes), parameters, isPinned = entry.pinned, source = AccountSource.Backup)
         } finally {
             bytes.fill(0)
         }
