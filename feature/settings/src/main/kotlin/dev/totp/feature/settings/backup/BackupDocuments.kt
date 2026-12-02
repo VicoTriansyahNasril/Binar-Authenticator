@@ -3,6 +3,7 @@ package dev.totp.feature.settings.backup
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.totp.core.database.backup.BackupRepository
 import dev.totp.core.database.di.IoDispatcher
@@ -14,11 +15,38 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import javax.inject.Inject
 
+/** What the import screen shows about the picked file. */
+data class BackupFileInfo(val name: String?, val sizeBytes: Long?)
+
 /** Storage Access Framework I/O for backup files; the user picks the location. */
 class BackupDocuments @Inject constructor(
     @ApplicationContext private val context: Context,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
+    /** Display name and size from the provider; either may be missing. Never throws. */
+    suspend fun describe(uri: Uri): BackupFileInfo = withContext(io) {
+        try {
+            context.contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use null
+                val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                BackupFileInfo(
+                    name = if (nameIndex >= 0 && !cursor.isNull(nameIndex)) cursor.getString(nameIndex) else null,
+                    sizeBytes = if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) cursor.getLong(sizeIndex) else null,
+                )
+            } ?: BackupFileInfo(uri.lastPathSegment, null)
+        } catch (_: RuntimeException) {
+            // SecurityException / IllegalArgumentException from a provider that went away.
+            BackupFileInfo(uri.lastPathSegment, null)
+        }
+    }
+
     suspend fun read(uri: Uri): Outcome<ByteArray, BackupError> = withContext(io) {
         try {
             val stream = context.contentResolver.openInputStream(uri)

@@ -1,84 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Settings -->
     <string name="settings_title">Pengaturan</string>
     <string name="settings_back">Kembali</string>
 
-    <string name="settings_section_appearance">Tampilan</string>
+    <string name="settings_section_security">Keamanan</string>
+    <string name="settings_lock_title">Kunci aplikasi</string>
+    <string name="settings_lock_body">Biometrik atau PIN perangkat saat dibuka</string>
+    <string name="settings_lock_needs_credential">Atur kunci layar perangkat (PIN/pola/sandi) terlebih dahulu</string>
+    <string name="settings_lock_hw_unavailable">Autentikasi perangkat sedang tidak tersedia</string>
+    <string name="settings_screenshot_title">Blokir tangkapan layar</string>
+    <string name="settings_screenshot_body">Layar kode tidak muncul di screenshot &amp; recent apps</string>
+    <string name="settings_hide_codes_title">Sembunyikan kode</string>
+    <string name="settings_hide_codes_body">Tampilkan kode hanya setelah diketuk</string>
+    <string name="settings_lock_timeout">Kunci otomatis</string>
+    <string name="settings_clipboard_timeout">Bersihkan clipboard</string>
     <string name="settings_theme">Tema</string>
+
     <string name="settings_theme_system">Ikuti sistem</string>
     <string name="settings_theme_light">Terang</string>
     <string name="settings_theme_dark">Gelap</string>
-    <string name="settings_dynamic_color">Warna dari wallpaper</string>
-    <string name="settings_dynamic_color_body">Pakai palet Material You dari wallpaper Anda</string>
+    <string name="settings_timeout_immediately">Langsung</string>
+    <string name="settings_timeout_30s">Setelah 30 dtk</string>
+    <string name="settings_timeout_1m">Setelah 1 mnt</string>
+    <string name="settings_timeout_5m">Setelah 5 mnt</string>
+    <string name="settings_clipboard_15s">15 dtk</string>
+    <string name="settings_clipboard_30s">30 dtk</string>
+    <string name="settings_clipboard_60s">60 dtk</string>
 
-    <string name="settings_section_security">Keamanan</string>
-    <string name="settings_lock_title">Kunci aplikasi</string>
-    <string name="settings_lock_body">Sidik jari, wajah, atau PIN perangkat saat membuka</string>
-    <string name="settings_lock_needs_credential">Atur kunci layar perangkat (PIN/pola/sandi) terlebih dahulu</string>
-    <string name="settings_lock_hw_unavailable">Autentikasi perangkat sedang tidak tersedia</string>
-    <string name="settings_lock_timeout">Kunci ulang setelah</string>
-    <string name="settings_clipboard_timeout">Hapus kode dari clipboard</string>
-    <string name="settings_screenshot_title">Perlindungan layar</string>
-    <string name="settings_screenshot_body">Tangkapan layar, rekaman layar, dan pratinjau Terbaru diblokir</string>
+    <string name="settings_section_backup">Backup</string>
+    <string name="settings_export_title">Ekspor backup terenkripsi</string>
+    <string name="settings_export_last">Terakhir: %1$s · %2$d akun</string>
+    <string name="settings_export_never">Belum pernah</string>
+    <string name="settings_import_title">Impor dari file backup</string>
+    <string name="settings_security_note">Aplikasi tidak meminta izin internet. Kunci rahasia disimpan terenkripsi AES-GCM dengan kunci Android Keystore.</string>
 
-    <string name="settings_timeout_immediately">Segera</string>
-    <string name="settings_timeout_30s">Setelah 30 detik</string>
-    <string name="settings_timeout_1m">Setelah 1 menit</string>
-    <string name="settings_timeout_5m">Setelah 5 menit</string>
-    <string name="settings_clipboard_15s">Setelah 15 detik</string>
-    <string name="settings_clipboard_30s">Setelah 30 detik</string>
-    <string name="settings_clipboard_60s">Setelah 60 detik</string>
-
-    <string name="settings_section_backup">Cadangan</string>
-    <string name="settings_export_title">Ekspor cadangan</string>
-    <string name="settings_export_body">File terenkripsi AES-256 dengan kata sandi Anda</string>
-    <string name="settings_import_title">Impor cadangan</string>
-    <string name="settings_import_body">Akun yang sudah ada akan dilewati</string>
-
-    <string name="settings_section_about">Tentang</string>
-    <string name="settings_version">Versi</string>
-    <string name="settings_offline_title">Sepenuhnya offline</string>
-    <string name="settings_offline_body">Tanpa izin internet. Data hanya keluar dari perangkat jika Anda mengekspornya.</string>
-
-    <string name="dialog_cancel">Batal</string>
     <string name="dialog_ok">Mengerti</string>
-    <string name="dialog_continue">Lanjutkan</string>
-    <string name="export_dialog_title">Buat kata sandi cadangan</string>
-    <string name="export_dialog_body">Kata sandi ini diperlukan untuk memulihkan cadangan dan tidak dapat dipulihkan jika lupa.</string>
-    <string name="import_dialog_title">Buka cadangan</string>
-    <string name="import_dialog_body">Masukkan kata sandi yang dipakai saat ekspor.</string>
-    <string name="password_label">Kata sandi</string>
-    <string name="password_confirm_label">Ulangi kata sandi</string>
     <string name="password_show">Tampilkan kata sandi</string>
     <string name="password_hide">Sembunyikan kata sandi</string>
-    <string name="password_too_short">Minimal %1$d karakter</string>
-    <string name="password_required">Kata sandi wajib diisi</string>
-    <string name="password_mismatch">Kata sandi tidak sama</string>
-    <string name="backup_exporting">Mengenkripsi cadangan…</string>
-    <string name="backup_importing">Mendekripsi dan mengimpor…</string>
+    <string name="backup_working">Memproses…</string>
 
-    <string name="backup_export_done">Cadangan terenkripsi tersimpan</string>
-    <string name="backup_import_done_title">Impor selesai</string>
-    <string name="backup_import_imported">Diimpor</string>
-    <string name="backup_import_duplicates">Sudah ada (dilewati)</string>
-    <string name="backup_import_invalid">Tidak valid (dilewati)</string>
+    <!-- Export -->
+    <string name="export_title">Ekspor backup</string>
+    <string name="export_summary_count">%1$d akun akan diekspor</string>
+    <string name="export_summary_body">Termasuk issuer, nama akun, kunci, pin &amp; urutan</string>
+    <string name="export_summary_size">~%1$d KB</string>
+    <string name="export_summary_loading">Menghitung akun…</string>
+    <string name="export_password_label">Kata sandi backup</string>
+    <string name="export_confirm_label">Ulangi kata sandi</string>
+    <string name="export_strength_line">%1$s · %2$d karakter. Minimal %3$d karakter.</string>
+    <string name="export_min_length">Minimal %1$d karakter.</string>
+    <string name="strength_weak">Lemah</string>
+    <string name="strength_fair">Sedang</string>
+    <string name="strength_strong">Kuat</string>
+    <string name="strength_very_strong">Sangat kuat</string>
+    <string name="export_match">Cocok</string>
+    <string name="export_mismatch">Kata sandi tidak sama</string>
+    <string name="export_crypto_title">Enkripsi</string>
+    <string name="export_crypto_cipher">Cipher</string>
+    <string name="export_crypto_cipher_value" translatable="false">AES-256-GCM</string>
+    <string name="export_crypto_kdf">Turunan kunci</string>
+    <string name="export_crypto_kdf_value">PBKDF2-SHA256 · %1$s×</string>
+    <string name="export_crypto_salt">Salt / IV</string>
+    <string name="export_crypto_salt_value">acak per file</string>
+    <string name="export_warning">Kata sandi tidak disimpan di mana pun. Jika lupa, file backup tidak dapat dibuka.</string>
+    <string name="export_save">Simpan file .otpbak</string>
+    <string name="export_done">Backup terenkripsi tersimpan</string>
 
+    <!-- Import -->
+    <string name="import_title">Impor backup</string>
+    <string name="import_pick_title">Pilih file backup</string>
+    <string name="import_pick_body">File .otpbak dari fitur Ekspor</string>
+    <string name="import_change">Ganti</string>
+    <string name="import_file_unnamed">File backup</string>
+    <string name="import_size_unknown">Ukuran tidak diketahui</string>
+    <string name="import_password_label">Kata sandi backup</string>
+    <string name="import_wrong_password">Kata sandi salah, atau file telah berubah. Tidak ada data yang diimpor.</string>
+    <string name="import_after_title">Setelah terbuka</string>
+    <string name="import_new_accounts">Akun baru</string>
+    <string name="import_existing_accounts">Sudah ada di perangkat</string>
+    <string name="import_invalid_accounts">Tidak valid (dilewati)</string>
+    <string name="import_count_placeholder" translatable="false">–</string>
+    <string name="import_duplicates_label">Akun duplikat</string>
+    <string name="import_skip_duplicates">Lewati duplikat</string>
+    <string name="import_keep_both">Simpan keduanya</string>
+    <string name="import_submit">Buka dan impor</string>
+    <string name="import_caption">Didekripsi di perangkat; file asli tidak diubah.</string>
+    <string name="import_success">Impor selesai · %1$d akun ditambahkan</string>
+    <string name="import_done">Selesai</string>
+
+    <!-- Errors: title says what happened, body says what to do next -->
     <string name="err_lock_unavailable_title">Kunci aplikasi belum bisa diaktifkan</string>
     <string name="err_lock_unavailable_body">Atur kunci layar perangkat (PIN, pola, atau sandi) di Pengaturan sistem, lalu coba lagi.</string>
     <string name="err_settings_write_title">Pengaturan tidak tersimpan</string>
     <string name="err_settings_write_body">Penyimpanan perangkat gagal ditulis. Kosongkan ruang lalu coba lagi.</string>
-    <string name="err_backup_not_backup_title">Bukan file cadangan</string>
-    <string name="err_backup_not_backup_body">Pilih file .totpbak yang dibuat oleh fitur Ekspor aplikasi ini.</string>
-    <string name="err_backup_version_title">Versi cadangan lebih baru</string>
-    <string name="err_backup_version_body">Cadangan ini dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi, lalu impor lagi.</string>
+    <string name="err_backup_not_backup_title">Bukan file backup</string>
+    <string name="err_backup_not_backup_body">Pilih file .otpbak yang dibuat oleh fitur Ekspor aplikasi ini.</string>
+    <string name="err_backup_version_title">Versi backup lebih baru</string>
+    <string name="err_backup_version_body">Backup ini dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi, lalu impor lagi.</string>
     <string name="err_backup_password_title">Kata sandi salah atau file rusak</string>
     <string name="err_backup_password_body">Periksa kata sandi (huruf besar/kecil berpengaruh). Jika yakin benar, file mungkin rusak saat disalin.</string>
-    <string name="err_backup_content_title">Isi cadangan tidak valid</string>
+    <string name="err_backup_content_title">Isi backup tidak valid</string>
     <string name="err_backup_content_body">File terbuka, tetapi isinya tidak sesuai format. Coba ekspor ulang dari perangkat asal.</string>
     <string name="err_backup_too_large_title">File terlalu besar</string>
-    <string name="err_backup_too_large_body">File di atas 5 MB tidak mungkin cadangan aplikasi ini. Pastikan file yang dipilih benar.</string>
+    <string name="err_backup_too_large_body">File di atas 5 MB tidak mungkin backup aplikasi ini. Pastikan file yang dipilih benar.</string>
     <string name="err_backup_empty_title">Belum ada akun</string>
-    <string name="err_backup_empty_body">Tambahkan akun terlebih dahulu sebelum membuat cadangan.</string>
+    <string name="err_backup_empty_body">Tambahkan akun terlebih dahulu sebelum membuat backup.</string>
     <string name="err_backup_io_title">File tidak dapat dibaca atau ditulis</string>
     <string name="err_backup_io_body">Lokasi penyimpanan mungkin tidak tersedia atau penuh. Coba pilih lokasi lain.</string>
     <string name="err_backup_keystore_title">Enkripsi gagal</string>
