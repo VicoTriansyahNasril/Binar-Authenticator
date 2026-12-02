@@ -1,48 +1,51 @@
 package dev.totp.core.designsystem.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
+/** Radii from the design tokens: 10 icon button, 12 button/input, 14 code card, 16 group card, 20 sheet, 24 dialog. */
+object BinarShapes {
+    val IconButton = RoundedCornerShape(10.dp)
+    val Control = RoundedCornerShape(12.dp)
+    val Card = RoundedCornerShape(14.dp)
+    val Group = RoundedCornerShape(16.dp)
+    val ContentSheet = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+    val BottomSheet = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    val Pill = RoundedCornerShape(999.dp)
+}
+
 internal val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(30.dp),
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(24.dp),
 )
 
-val LocalAvatarTones = staticCompositionLocalOf { LightAvatarTones }
+val LocalBinarColors = staticCompositionLocalOf { LightBinarColors }
 
-/** True when Material You colours are available on this OS version. */
-val supportsDynamicColor: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+/** Shorthand used by every screen: `Binar.colors.accent`. */
+object Binar {
+    val colors: BinarColors
+        @Composable @ReadOnlyComposable get() = LocalBinarColors.current
+}
 
 @Composable
 fun TotpTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && supportsDynamicColor -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkScheme
-        else -> LightScheme
-    }
-    CompositionLocalProvider(LocalAvatarTones provides if (darkTheme) DarkAvatarTones else LightAvatarTones) {
+    val colors = if (darkTheme) DarkBinarColors else LightBinarColors
+    CompositionLocalProvider(LocalBinarColors provides colors) {
         MaterialTheme(
-            colorScheme = colorScheme,
+            colorScheme = colors.toMaterial(),
             typography = AppTypography,
             shapes = AppShapes,
             content = content,

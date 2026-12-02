@@ -3,7 +3,6 @@ package dev.totp.core.designsystem.component
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LongState
@@ -19,11 +18,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import dev.totp.core.designsystem.theme.TotpTextStyles
+import dev.totp.core.designsystem.theme.Binar
+import dev.totp.core.designsystem.theme.BinarType
 
 /**
  * Smooth countdown for one TOTP step.
@@ -40,9 +38,9 @@ fun CountdownRing(
     modifier: Modifier = Modifier,
     diameter: Dp = 36.dp,
     strokeWidth: Dp = 3.dp,
-    normalColor: Color = MaterialTheme.colorScheme.primary,
-    expiringColor: Color = MaterialTheme.colorScheme.error,
-    trackColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+    normalColor: Color = Binar.colors.accent,
+    expiringColor: Color = Binar.colors.danger,
+    trackColor: Color = Binar.colors.ringTrack,
 ) {
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(diameter)) {
@@ -74,9 +72,7 @@ private fun RemainingSecondsLabel(now: LongState, periodSeconds: Int, normal: Co
     Text(
         text = seconds.toString(),
         modifier = Modifier.clearAndSetSemantics { },
-        style = TotpTextStyles.Tabular,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
+        style = BinarType.Mono11,
         color = if (seconds * 1000L <= EXPIRING_THRESHOLD_MILLIS) expiring else normal,
     )
 }
