@@ -95,6 +95,11 @@ class AppLockController @Inject constructor(
         scope.launch { settingsRepository.setAppLockEnabled(false) }
     }
 
+    /** "Kunci sekarang" from the header: lock right away if the app lock is on. */
+    fun lockNow() {
+        if (settings?.appLockEnabled == true && _state.value == LockState.Unlocked) lock()
+    }
+
     /** True once per lock event, so the prompt is shown automatically only once. */
     fun consumeAutoPrompt(): Boolean {
         val available = autoPromptAvailable

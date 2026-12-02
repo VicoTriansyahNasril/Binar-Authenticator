@@ -12,29 +12,43 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withResumed
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import dev.totp.authenticator.BuildConfig
 import dev.totp.authenticator.lock.LockScreen
 import dev.totp.authenticator.lock.LockState
+import dev.totp.authenticator.onboarding.WelcomeScreen
+import dev.totp.core.model.AppSettings
 import dev.totp.feature.authenticator.navigation.ACCOUNT_ADDED_RESULT_KEY
 import dev.totp.feature.authenticator.navigation.AccountsRoute
-import dev.totp.feature.authenticator.navigation.accountsScreen
+import dev.totp.feature.authenticator.navigation.accountsScreens
 import dev.totp.feature.scanner.navigation.ManualEntryRoute
 import dev.totp.feature.scanner.navigation.ScanRoute
 import dev.totp.feature.scanner.navigation.addAccountScreens
 import dev.totp.feature.scanner.navigation.navigateToManualEntry
 import dev.totp.feature.scanner.navigation.navigateToScanner
+import dev.totp.feature.settings.navigation.navigateToBackupImport
 import dev.totp.feature.settings.navigation.navigateToSettings
-import dev.totp.feature.settings.navigation.settingsScreen
+import dev.totp.feature.settings.navigation.settingsScreens
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object WelcomeRoute
 
 /** Short, plain transitions: getting to a code fast matters more than motion. */
 private const val TRANSITION_MS = 120
 
 @Composable
 fun TotpApp(
+    showWelcome: Boolean,
+    settings: AppSettings,
+    screenshotsBlocked: Boolean,
     lockState: LockState,
     lockMessage: String?,
-    onUnlockRequest: () -> Unit,
+    onUnlockRequest: (pinOnly: Boolean) -> Unit,
+    onLockCancel: () -> Unit,
+    onLockNow: () -> Unit,
+    onCompleteOnboarding: (lockEnabled: Boolean) -> Unit,
+    onExit: () -> Unit,
     consumeAutoPrompt: () -> Boolean,
 ) {
     val navController = rememberNavController()
@@ -47,14 +61,14 @@ fun TotpApp(
             // export or import (system file picker) can complete after unlocking.
             navController.popBackStack(ScanRoute, inclusive = true)
             navController.popBackStack(ManualEntryRoute, inclusive = true)
-            lifecycleOwner.withResumed { if (consumeAutoPrompt()) onUnlockRequest() }
+            lifecycleOwner.withResumed { if (consumeAutoPrompt()) onUnlockRequest(false) }
         }
     }
 
     Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
-            startDestination = AccountsRoute,
+            startDestination = if (showWelcome) WelcomeRoute else AccountsRoute,
             // Hidden from accessibility services while locked; the cover blocks drawing and input.
             modifier = if (locked) Modifier.clearAndSetSemantics { } else Modifier,
             enterTransition = { fadeIn(tween(TRANSITION_MS)) },
@@ -62,10 +76,23 @@ fun TotpApp(
             popEnterTransition = { fadeIn(tween(TRANSITION_MS)) },
             popExitTransition = { fadeOut(tween(TRANSITION_MS)) },
         ) {
-            accountsScreen(
+            composable<WelcomeRoute> {
+                WelcomeScreen(
+                    onStart = { lockEnabled ->
+                        onCompleteOnboarding(lockEnabled)
+                        navController.navigate(AccountsRoute) { popUpTo(WelcomeRoute) { inclusive = true } }
+                    },
+                    onRestore = { navController.navigateToBackupImport() },
+                )
+            }
+            accountsScreens(
+                navController = navController,
                 onScanQr = { navController.navigateToScanner() },
                 onManualEntry = { navController.navigateToManualEntry() },
                 onOpenSettings = { navController.navigateToSettings() },
+                onRestoreBackup = { navController.navigateToBackupImport() },
+                onLockNow = onLockNow,
+                onExit = onExit,
             )
             addAccountScreens(
                 onBack = { navController.popBackStack() },
@@ -75,17 +102,18 @@ fun TotpApp(
                     navController.popBackStack(AccountsRoute, inclusive = false)
                 },
             )
-            settingsScreen(
-                versionName = BuildConfig.VERSION_NAME,
-                onBack = { navController.popBackStack() },
-            )
+            settingsScreens(navController)
         }
 
         if (locked) {
             LockScreen(
                 showContent = lockState == LockState.Locked,
                 message = lockMessage,
-                onUnlock = onUnlockRequest,
+                lockTimeout = settings.lockTimeout,
+                screenshotsBlocked = screenshotsBlocked,
+                onBiometric = { onUnlockRequest(false) },
+                onUsePin = { onUnlockRequest(true) },
+                onCancel = onLockCancel,
             )
         }
     }

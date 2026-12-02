@@ -6,8 +6,10 @@ import dev.totp.authenticator.lock.AppLockController
 import dev.totp.authenticator.lock.LockState
 import dev.totp.core.database.settings.SettingsRepository
 import dev.totp.core.model.AppSettings
+import dev.totp.core.model.BackupStamp
 import dev.totp.core.model.ClipboardTimeout
 import dev.totp.core.model.LockTimeout
+import dev.totp.core.model.SortOrder
 import dev.totp.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,7 +29,14 @@ class AppLockControllerTest {
         override suspend fun setClipboardTimeout(timeout: ClipboardTimeout) =
             flow.emit(flow.value.copy(clipboardTimeout = timeout))
         override suspend fun setThemeMode(mode: ThemeMode) = flow.emit(flow.value.copy(themeMode = mode))
-        override suspend fun setDynamicColor(enabled: Boolean) = flow.emit(flow.value.copy(dynamicColor = enabled))
+        override suspend fun setBlockScreenshots(enabled: Boolean) = flow.emit(flow.value.copy(blockScreenshots = enabled))
+        override suspend fun setHideCodes(enabled: Boolean) = flow.emit(flow.value.copy(hideCodes = enabled))
+        override suspend fun setSortOrder(order: SortOrder) = flow.emit(flow.value.copy(sortOrder = order))
+        override suspend fun setGroupSections(enabled: Boolean) = flow.emit(flow.value.copy(groupSections = enabled))
+        override suspend fun setPinnedOnTop(enabled: Boolean) = flow.emit(flow.value.copy(pinnedOnTop = enabled))
+        override suspend fun completeOnboarding(appLockEnabled: Boolean) =
+            flow.emit(flow.value.copy(appLockEnabled = appLockEnabled, onboardingDone = true))
+        override suspend fun recordBackup(stamp: BackupStamp) = flow.emit(flow.value.copy(lastBackup = stamp))
     }
 
     private val owner = object : LifecycleOwner {
