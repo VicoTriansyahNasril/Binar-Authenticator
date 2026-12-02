@@ -1,50 +1,136 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accounts_title">Authenticator</string>
+    <!-- Header -->
+    <string name="accounts_title">Binar</string>
+    <string name="accounts_subtitle">%1$d akun · semua di perangkat</string>
+    <string name="accounts_search">Cari</string>
+    <string name="accounts_lock_now">Kunci sekarang</string>
     <string name="accounts_settings">Pengaturan</string>
-    <string name="accounts_add">Tambah akun</string>
-    <string name="accounts_search_hint">Cari layanan atau akun</string>
-    <string name="accounts_search_clear">Hapus pencarian</string>
+    <string name="accounts_search_hint">Cari issuer atau akun</string>
+    <string name="accounts_search_label">Cari akun</string>
+    <string name="accounts_sort">Urutkan dan kelompokkan</string>
+    <string name="accounts_groups_label">Grup</string>
+    <string name="accounts_chip_all">Semua</string>
+
+    <!-- List -->
     <string name="accounts_section_pinned">Disematkan</string>
     <string name="accounts_section_all">Semua akun</string>
-    <string name="accounts_empty_title">Belum ada akun</string>
-    <string name="accounts_empty_body">Tambahkan akun dari halaman keamanan (2FA) layanan Anda. Kode akan muncul di sini dan berganti setiap 30 detik.</string>
-    <string name="accounts_empty_scan">Pindai kode QR</string>
-    <string name="accounts_empty_manual">Masukkan kunci manual</string>
-    <string name="accounts_trust_line">Terenkripsi di perangkat ini · Tanpa internet</string>
-    <string name="accounts_no_results_title">Tidak ditemukan</string>
-    <string name="accounts_no_results">Tidak ada akun yang cocok dengan \"%1$s\"</string>
+    <string name="accounts_section_ungrouped">Tanpa grup</string>
+    <string name="accounts_section_count">%1$s · %2$d</string>
+    <string name="accounts_no_results">Tidak ada akun yang cocok dengan “%1$s”.</string>
+    <string name="accounts_no_results_group">Belum ada akun di grup ini.</string>
+    <string name="accounts_add">Tambah akun</string>
+    <string name="accounts_copy_a11y">Salin kode %1$s, %2$s</string>
+    <string name="accounts_reveal_a11y">Tampilkan kode %1$s</string>
+    <string name="accounts_hidden_a11y">Kode disembunyikan</string>
+    <string name="accounts_edit_a11y">Edit akun</string>
+    <string name="accounts_reorder_a11y">Tahan lalu seret untuk mengatur urutan</string>
+    <string name="accounts_unnamed">Tanpa nama</string>
+    <string name="accounts_swipe_pin">Sematkan</string>
+    <string name="accounts_swipe_unpin">Lepas</string>
+    <string name="accounts_swipe_delete">Hapus</string>
+
+    <!-- Toasts -->
+    <string name="accounts_copied">Kode %1$s disalin · clipboard dibersihkan dalam %2$d dtk</string>
+    <string name="accounts_deleted">%1$s dihapus</string>
+    <string name="accounts_undo">Urungkan</string>
+    <string name="accounts_added">%1$s ditambahkan</string>
+    <string name="accounts_saved">Perubahan disimpan</string>
+    <string name="accounts_purged">Entri yang tidak terbaca dihapus</string>
+    <string name="accounts_error_clipboard">Clipboard tidak dapat diakses. Kebijakan perangkat mungkin membatasi penyalinan.</string>
+    <string name="accounts_error_generic">Operasi gagal. Coba lagi.</string>
+    <string name="accounts_error_keystore">Keystore perangkat tidak tersedia. Coba lagi.</string>
+    <string name="accounts_error_storage">Penyimpanan perangkat bermasalah. Periksa ruang kosong lalu coba lagi.</string>
+
+    <!-- Banners -->
     <string name="accounts_load_failed_title">Akun tidak dapat dimuat</string>
     <string name="accounts_load_failed">Penyimpanan perangkat gagal dibaca. Tutup lalu buka kembali aplikasi; jika berlanjut, periksa ruang penyimpanan.</string>
     <plurals name="accounts_unreadable_title">
         <item quantity="one">%1$d akun tidak dapat dibuka</item>
         <item quantity="other">%1$d akun tidak dapat dibuka</item>
     </plurals>
-    <string name="accounts_unreadable_body">Kunci enkripsi perangkat telah berubah (misalnya setelah reset keamanan). Pulihkan akun dari file cadangan, lalu hapus entri ini.</string>
-    <string name="accounts_unreadable_remove">Hapus</string>
-    <string name="accounts_pinned">Disematkan</string>
-    <string name="accounts_more">Opsi lainnya</string>
-    <string name="accounts_menu_copy">Salin kode</string>
-    <string name="accounts_menu_pin">Sematkan di atas</string>
-    <string name="accounts_menu_unpin">Lepas sematan</string>
-    <string name="accounts_menu_delete">Hapus</string>
-    <string name="accounts_copy_hint">Salin kode</string>
-    <string name="accounts_copied_inline">Tersalin</string>
-    <string name="accounts_copied">Kode disalin · clipboard dibersihkan dalam %1$d detik</string>
-    <string name="accounts_deleted">%1$s dihapus</string>
-    <string name="accounts_undo">Urungkan</string>
-    <string name="accounts_added">%1$s ditambahkan</string>
-    <string name="accounts_purged">Entri yang tidak terbaca dihapus</string>
-    <string name="accounts_error_clipboard">Clipboard tidak dapat diakses. Kebijakan perangkat mungkin membatasi penyalinan.</string>
-    <string name="accounts_error_generic">Operasi gagal. Coba lagi.</string>
-    <string name="accounts_error_keystore">Keystore perangkat tidak tersedia. Coba lagi.</string>
-    <string name="accounts_error_storage">Penyimpanan perangkat bermasalah. Periksa ruang kosong lalu coba lagi.</string>
-    <string name="accounts_unnamed">Tanpa nama</string>
-    <string name="accounts_swipe_delete">Hapus</string>
+    <string name="accounts_unreadable_body">Kunci enkripsi perangkat telah berubah. Pulihkan akun dari file backup, lalu hapus entri ini.</string>
+    <string name="accounts_unreadable_remove">Hapus entri</string>
 
-    <string name="add_sheet_title">Tambah akun</string>
-    <string name="add_sheet_scan_title">Pindai kode QR</string>
-    <string name="add_sheet_scan_body">Cara tercepat: arahkan kamera ke kode QR 2FA</string>
-    <string name="add_sheet_manual_title">Masukkan kunci manual</string>
-    <string name="add_sheet_manual_body">Ketik kunci rahasia yang diberikan layanan</string>
+    <!-- Empty -->
+    <string name="accounts_empty_title">Belum ada akun</string>
+    <string name="accounts_empty_body">Buka pengaturan verifikasi dua langkah di layanan yang ingin dilindungi, lalu pindai kode QR yang muncul di sana.</string>
+    <string name="accounts_empty_scan">Pindai kode QR</string>
+    <string name="accounts_empty_manual">Masukkan kunci manual</string>
+    <string name="accounts_restore">Pulihkan dari file backup</string>
+
+    <!-- Keystore failure -->
+    <string name="keystore_back">Kembali</string>
+    <string name="keystore_title">Kunci perangkat tidak dapat diakses</string>
+    <string name="keystore_body">Kunci enkripsi di Android Keystore tidak bisa dibuka. Ini biasanya terjadi setelah kunci layar perangkat dihapus atau sidik jari didaftarkan ulang.</string>
+    <string name="keystore_kept_title">Data akun belum dihapus</string>
+    <plurals name="keystore_kept_body">
+        <item quantity="one">%1$d akun masih tersimpan terenkripsi. Tanpa kunci ini, akun hanya bisa dipulihkan dari file backup.</item>
+        <item quantity="other">%1$d akun masih tersimpan terenkripsi. Tanpa kunci ini, akun hanya bisa dipulihkan dari file backup.</item>
+    </plurals>
+    <string name="keystore_technical">KeyPermanentlyInvalidatedException · %1$s</string>
+    <string name="keystore_retry">Coba lagi</string>
+    <string name="keystore_note">Pesan teknis di atas boleh dibagikan; isinya tidak memuat kunci.</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_title">Urutkan</string>
+    <string name="sort_manual">Manual</string>
+    <string name="sort_manual_hint">Tahan lalu seret kartu untuk mengatur</string>
+    <string name="sort_az">Nama A–Z</string>
+    <string name="sort_az_hint">Berdasarkan issuer</string>
+    <string name="sort_used">Paling sering disalin</string>
+    <string name="sort_used_hint">Dihitung di perangkat, tidak dikirim ke mana pun</string>
+    <string name="sort_new">Terbaru ditambahkan</string>
+    <string name="sort_view_title">Tampilan</string>
+    <string name="sort_group_sections">Kelompokkan per grup</string>
+    <string name="sort_pinned_top">Akun disematkan selalu di atas</string>
+    <string name="sort_manage_groups">Kelola grup</string>
+
+    <!-- Delete sheet -->
+    <string name="delete_title">Hapus %1$s?</string>
+    <string name="delete_body">Matikan 2FA di %1$s lebih dulu. Tanpa backup, kunci ini tidak bisa dipulihkan dan Anda bisa terkunci dari akun.</string>
+    <string name="delete_hold">Tahan 1,5 dtk untuk menghapus</string>
+    <string name="delete_holding">Terus tahan…</string>
+    <string name="delete_cancel">Batal</string>
+    <string name="delete_note">Setelah terhapus, ada 5 detik untuk Urungkan.</string>
+
+    <!-- Edit account -->
+    <string name="edit_title">Edit akun</string>
+    <string name="edit_back">Kembali</string>
+    <string name="edit_save">Simpan</string>
+    <string name="edit_issuer">Issuer</string>
+    <string name="edit_account">Nama akun</string>
+    <string name="edit_group">Grup</string>
+    <string name="edit_no_group">Tanpa grup</string>
+    <string name="edit_new_group">+ Grup baru</string>
+    <string name="edit_pin_title">Sematkan di atas</string>
+    <string name="edit_pin_body">Selalu tampil di bagian Disematkan</string>
+    <string name="edit_details">Detail token · tidak bisa diubah</string>
+    <string name="edit_algorithm">Algoritma</string>
+    <string name="edit_digits_period">Digit · periode</string>
+    <string name="edit_digits_period_value">%1$d · %2$d dtk</string>
+    <string name="edit_added">Ditambahkan</string>
+    <string name="edit_added_qr">%1$s, lewat kode QR</string>
+    <string name="edit_added_manual">%1$s, lewat input manual</string>
+    <string name="edit_added_backup">%1$s, dari file backup</string>
+    <string name="edit_secret">Kunci rahasia</string>
+    <string name="edit_secret_value">Terenkripsi; tidak pernah ditampilkan</string>
+    <string name="edit_delete">Hapus akun…</string>
+    <string name="edit_error_label">Isi issuer atau nama akun agar akun mudah dikenali.</string>
+    <string name="edit_error_too_long">Maksimal 128 karakter.</string>
+    <string name="edit_missing">Akun ini sudah tidak ada.</string>
+
+    <!-- Groups -->
+    <string name="groups_title">Kelola grup</string>
+    <string name="groups_intro">Grup hanya label di perangkat ini. Seret untuk mengubah urutan chip di layar utama.</string>
+    <string name="groups_count">%1$d akun</string>
+    <string name="groups_remove">Hapus grup %1$s</string>
+    <string name="groups_new_label">Nama grup baru</string>
+    <string name="groups_new_hint">Nama grup baru, mis. Server</string>
+    <string name="groups_add">Tambah</string>
+    <string name="groups_note">Menghapus grup tidak menghapus akunnya; akun pindah ke “Tanpa grup”.</string>
+    <string name="groups_empty">Belum ada grup.</string>
+    <string name="groups_error_duplicate">Grup dengan nama ini sudah ada.</string>
+    <string name="groups_error_too_long">Maksimal 32 karakter.</string>
+    <string name="groups_error_storage">Grup gagal disimpan. Coba lagi.</string>
 </resources>
