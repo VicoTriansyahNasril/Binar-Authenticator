@@ -1,12 +1,12 @@
 plugins {
-    id("totp.android.library")
-    id("totp.android.hilt")
+    id("binar.android.library")
+    id("binar.android.hilt")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("androidx.room")
 }
 
 android {
-    namespace = "dev.totp.core.database"
+    namespace = "dev.binar.core.database"
 }
 
 room {

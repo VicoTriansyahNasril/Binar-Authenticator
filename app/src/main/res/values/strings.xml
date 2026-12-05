@@ -1,12 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Authenticator</string>
-    <string name="lock_title">Authenticator terkunci</string>
-    <string name="lock_body">Verifikasi identitas Anda untuk melihat kode autentikasi.</string>
-    <string name="lock_unlock">Buka kunci</string>
-    <string name="lock_prompt_title">Buka Authenticator</string>
+    <string name="app_name">Binar Authenticator</string>
+
+    <string name="splash_status">Mendekripsi akun di perangkat</string>
+
+    <string name="lock_title">Binar terkunci</string>
+    <string name="lock_body_immediately">Kode disembunyikan sampai identitas Anda terverifikasi. Terkunci otomatis begitu aplikasi ditutup.</string>
+    <string name="lock_body_seconds">Kode disembunyikan sampai identitas Anda terverifikasi. Terkunci otomatis %1$d detik setelah aplikasi ditutup.</string>
+    <string name="lock_body_minutes">Kode disembunyikan sampai identitas Anda terverifikasi. Terkunci otomatis %1$d menit setelah aplikasi ditutup.</string>
+    <string name="lock_sheet_title">Buka Binar</string>
+    <string name="lock_sheet_subtitle">Verifikasi untuk melihat kode</string>
+    <string name="lock_sensor">Sentuh sensor sidik jari</string>
+    <string name="lock_sensor_action">Verifikasi dengan biometrik</string>
+    <string name="lock_cancel">Batal</string>
+    <string name="lock_use_pin">Gunakan PIN</string>
+    <string name="lock_secure_note">Tangkapan layar diblokir (FLAG_SECURE)</string>
+    <string name="lock_prompt_title">Buka Binar</string>
     <string name="lock_prompt_subtitle">Gunakan sidik jari, wajah, atau PIN perangkat</string>
-    <string name="lock_error_title">Belum bisa membuka kunci</string>
-    <string name="lock_unavailable">Autentikasi perangkat sedang tidak tersedia. Tunggu sebentar lalu ketuk Buka kunci lagi.</string>
+    <string name="lock_prompt_pin_subtitle">Masukkan PIN, pola, atau sandi perangkat</string>
+    <string name="lock_unavailable">Autentikasi perangkat sedang tidak tersedia. Tunggu sebentar lalu coba lagi.</string>
     <string name="lock_disabled_no_credential">Kunci layar perangkat tidak aktif, sehingga kunci aplikasi dinonaktifkan.</string>
+
+    <string name="welcome_logo">Logo Binar</string>
+    <string name="welcome_wordmark_first">Binar</string>
+    <string name="welcome_wordmark_second">Authenticator</string>
+    <string name="welcome_title">Kode 2FA Anda, hanya di perangkat ini</string>
+    <string name="welcome_body">Binar membuat kode masuk 6 atau 8 digit untuk akun yang memakai verifikasi dua langkah.</string>
+    <string name="welcome_offline_title">100% offline</string>
+    <string name="welcome_offline_body">Tanpa akun, tanpa sinkronisasi, tanpa izin internet.</string>
+    <string name="welcome_encrypted_title">Kunci terenkripsi</string>
+    <string name="welcome_encrypted_body">Disimpan dengan AES-GCM lewat Android Keystore.</string>
+    <string name="welcome_backup_title">Backup tanggung jawab Anda</string>
+    <string name="welcome_backup_body">Jika ponsel hilang tanpa backup, kode tidak bisa dipulihkan.</string>
+    <string name="welcome_lock_title">Kunci dengan biometrik</string>
+    <string name="welcome_lock_body">Bisa diubah nanti di Pengaturan</string>
+    <string name="welcome_lock_unavailable">Aktifkan kunci layar perangkat untuk memakai fitur ini</string>
+    <string name="welcome_start">Mulai</string>
+    <string name="welcome_restore">Pulihkan dari file backup</string>
 </resources>

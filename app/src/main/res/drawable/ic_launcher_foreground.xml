@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A countdown ring at three-quarters with a centre dot: the app's core visual. -->
+<!-- Binar "b-cincin": a lowercase b whose bowl is the countdown ring, its tip lit blue.
+     64-unit mark scaled into the centre of the 108dp adaptive canvas (inside the 66dp safe zone). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M54,33 A21,21 0 1,1 33,54"
-        android:strokeWidth="5.5"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,54m-4.5,0a4.5,4.5 0,1 1,9 0a4.5,4.5 0,1 1,-9 0" />
+    <group
+        android:scaleX="0.75"
+        android:scaleY="0.75"
+        android:translateX="30"
+        android:translateY="30">
+        <path
+            android:pathData="M18,12 V38 A14,14 0 1,0 25,25.9"
+            android:strokeWidth="7"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FF3D6BFF"
+            android:pathData="M20,25.9 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    </group>
 </vector>

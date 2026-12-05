@@ -4,7 +4,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "dev.totp.buildlogic"
+group = "dev.binar.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -25,27 +25,27 @@ dependencies {
 gradlePlugin {
     plugins {
         register("androidApplication") {
-            id = "totp.android.application"
+            id = "binar.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
         register("androidLibrary") {
-            id = "totp.android.library"
+            id = "binar.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
         register("androidLibraryCompose") {
-            id = "totp.android.library.compose"
+            id = "binar.android.library.compose"
             implementationClass = "AndroidLibraryComposeConventionPlugin"
         }
         register("androidFeature") {
-            id = "totp.android.feature"
+            id = "binar.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
         }
         register("androidHilt") {
-            id = "totp.android.hilt"
+            id = "binar.android.hilt"
             implementationClass = "AndroidHiltConventionPlugin"
         }
         register("jvmLibrary") {
-            id = "totp.jvm.library"
+            id = "binar.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"
         }
     }

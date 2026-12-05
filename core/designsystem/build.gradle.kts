@@ -1,7 +1,7 @@
 plugins {
-    id("totp.android.library.compose")
+    id("binar.android.library.compose")
 }
 
 android {
-    namespace = "dev.totp.core.designsystem"
+    namespace = "dev.binar.core.designsystem"
 }

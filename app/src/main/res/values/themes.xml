@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window background matches the Compose surface so cold start shows no colour flash. -->
-    <style name="Theme.Totp" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Binar" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>

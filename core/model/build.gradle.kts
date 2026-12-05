@@ -1,3 +1,3 @@
 plugins {
-    id("totp.jvm.library")
+    id("binar.jvm.library")
 }
