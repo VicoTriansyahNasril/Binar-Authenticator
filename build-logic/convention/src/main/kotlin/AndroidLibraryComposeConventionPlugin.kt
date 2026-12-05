@@ -7,7 +7,7 @@ import org.gradle.kotlin.dsl.dependencies
 class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
-            pluginManager.apply("totp.android.library")
+            pluginManager.apply("binar.android.library")
             pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
 
             extensions.configure<LibraryExtension> {

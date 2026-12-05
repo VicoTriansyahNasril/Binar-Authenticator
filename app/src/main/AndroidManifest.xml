@@ -18,7 +18,7 @@
     <!-- The Keystore key cannot leave the device, so OS backups of the vault would be
          unreadable anyway; use the in-app encrypted export instead. -->
     <application
-        android:name=".TotpApplication"
+        android:name=".BinarApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
@@ -27,7 +27,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Totp"
+        android:theme="@style/Theme.Binar"
         tools:targetApi="33">
 
         <activity

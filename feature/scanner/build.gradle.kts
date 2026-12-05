@@ -1,9 +1,9 @@
 plugins {
-    id("totp.android.feature")
+    id("binar.android.feature")
 }
 
 android {
-    namespace = "dev.totp.feature.scanner"
+    namespace = "dev.binar.feature.scanner"
 }
 
 dependencies {

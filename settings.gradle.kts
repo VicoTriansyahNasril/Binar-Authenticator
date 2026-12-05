@@ -23,7 +23,7 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "totp-authenticator"
+rootProject.name = "binar-authenticator"
 
 include(":app")
 include(":core:model")

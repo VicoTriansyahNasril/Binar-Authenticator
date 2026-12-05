@@ -10,8 +10,8 @@ import org.gradle.kotlin.dsl.project
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
-            pluginManager.apply("totp.android.library.compose")
-            pluginManager.apply("totp.android.hilt")
+            pluginManager.apply("binar.android.library.compose")
+            pluginManager.apply("binar.android.hilt")
             pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
 
             dependencies {

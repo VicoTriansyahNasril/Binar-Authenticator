@@ -1,16 +1,16 @@
 import java.util.Properties
 
 plugins {
-    id("totp.android.application")
-    id("totp.android.hilt")
+    id("binar.android.application")
+    id("binar.android.hilt")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
-    namespace = "dev.totp.authenticator"
+    namespace = "dev.binar.authenticator"
 
     defaultConfig {
-        applicationId = "dev.totp.authenticator"
+        applicationId = "dev.binar.authenticator"
         versionCode = 1
         versionName = "1.0.0"
         buildConfigField("boolean", "SECURE_WINDOW", "true")

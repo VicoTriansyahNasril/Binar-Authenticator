@@ -1,10 +1,10 @@
 plugins {
-    id("totp.android.library")
-    id("totp.android.hilt")
+    id("binar.android.library")
+    id("binar.android.hilt")
 }
 
 android {
-    namespace = "dev.totp.core.crypto"
+    namespace = "dev.binar.core.crypto"
 }
 
 dependencies {
